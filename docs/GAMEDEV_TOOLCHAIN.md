@@ -162,7 +162,9 @@ $0. Every tool used here is free and open source, or Unity's free plugin. Nothin
 
 ## 7. Owner Mac verification — 19 November 2026
 
-The owner confirmed these checks directly in macOS Terminal. This is separate from the ephemeral Linux cloud session in §§1–3.
+> **Terminology note (23 November 2026):** every "owner Mac" reference in this document — this §7 and the T-01–T-04 result blocks — is a **friend's Mac** (GitHub user `sam-3skruthi`) that bootstrapped the Unity project. It is **not** the owner's own computer. The owner's own Windows laptop is a separate, second machine, recorded in §8.
+
+These checks were confirmed directly in macOS Terminal on the friend's Mac. This is separate from the ephemeral Linux cloud session in §§1–3.
 
 | Tool / component | Verified result | Status |
 |---|---|---|
@@ -279,4 +281,65 @@ Source: a local Claude Code session on the owner's Mac, run directly in the repo
 - Per the official skill docs, `unity test` refuses a project that is open in an Editor, so the Editor was closed gracefully before the batch runs (not observed failing).
 - `unity command script eval --code '<C#>'` rejected one longer lambda-heavy snippet with "Give either code or file, not both". `--file <path.cs>` worked.
 - A first IL2CPP WebGL build of the empty project took about 12 minutes on the Mac.
+
+## 8. Second machine (owner laptop) — 23 November 2026
+
+**This is the owner's own computer.** The sections above titled "owner Mac" (§7 and the T-01–T-04 result blocks) were run on a **friend's Mac** (GitHub user `sam-3skruthi`) that bootstrapped the Unity project; they are not this machine. This section records the owner's own **Windows laptop**, set up from scratch in a local Claude Code session on 23 November 2026. Every row was verified on this laptop. No existing external resource was provisioned or modified; `main` was never touched.
+
+### Machine
+
+| Item | Value |
+|---|---|
+| OS | Windows 11 Home Single Language 10.0.26200 (build 26200) |
+| CPU | 13th Gen Intel Core i5-13450HX — 10 cores / 16 threads, x86-64 |
+| RAM | 23.7 GB |
+| Disk | C: ~231 GB free |
+
+### Tooling verified on this laptop
+
+| Tool | Version | Status | Evidence |
+|---|---|---|---|
+| git | 2.50.1.windows.1 | Present | `git --version` |
+| Node.js (default) | 24.22.3 (LTS "Krypton") | Installed via nvm-windows v2; the default, used for REA and global tools | `node --version` outside the repo |
+| Node.js (app) | 22.23.5 | Used for the app via tracked `.nvmrc` = `22`; CI uses `node-version-file: .nvmrc`, so the app baseline ran on the same major as CI | `node --version` inside the repo |
+| npm | 10.9.9 | Present | `npm --version` |
+| Claude Code CLI | 2.1.330 | Present | `claude --version` |
+| Unity CLI | 1.0.1 (win32-x64) | Installed via `irm https://unity.com/install.ps1 \| iex`; on the persistent user PATH (`%LOCALAPPDATA%\unity\bin`) | `unity --version` |
+| Unity Editor | 6000.3.28f1 (Unity 6.3 LTS), x86_64 | `C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe` | `unity editors --installed --long` |
+| Web Build Support | module `webgl` | Installed (first download was stopped at 88 %; completed on a second `unity install-modules -m webgl`) | `unity editors --installed --long` → "Web Build Support" |
+| Unity account | signed in | `unity auth login` (browser flow) | `unity auth status` |
+| Unity licence | Unity Personal (Assigned) + Asset Store | `unity license activate --personal --accept-eula`, after the owner confirmed eligibility and accepted the terms | `unity license status` |
+| REA (`rea-agents`) | 6.9.0 | Global-installed under Node 24 with `--ignore-scripts` (**frida install script blocked**); MCP registered for Claude Code; doctor healthy (skill v62, 255 tools); no providers (Ghidra/IDA/JADX/Kuna) and no Hopper | `claude mcp get rea` → ✓ Connected |
+
+**No Unity Hub was installed on this laptop** — the Editor, Web module, sign-in and licence were all driven through the Unity CLI. The Unity Editor Software Terms were accepted with `unity terms accept 6000.3.28f1`.
+
+### Claude Code skills (no clash)
+
+- gamedev marketplace `awesome-gamedev-agent-skills` added; bundles `router`, `disciplines`, `genres`, `workflows` installed. `unity@awesome-gamedev-agent-skills` was **not** installed.
+- 8 standalone skills added via the `skills` CLI (`-s/--skill`, one flag per skill) into `~/.claude/skills`: unity-csharp-scripting, unity-input-system, unity-physics, unity-animation, unity-scriptableobjects, unity-navmesh, unity-build-pipeline, unity-build-size.
+- The Unity CLI installer also wrote its own **1.0.1** official skill set into `~/.claude/skills` (unity-cli, new-unity-project, optimize-web, …), duplicating 30 of the `unity@synced` **0.1.9-beta** plugin's skills. To drop the duplication, `unity@synced` was **disabled on this laptop only** (`claude plugin disable unity@synced`; reverse with `claude plugin enable unity@synced`). The newer 1.0.1 standalone set, the 8 gamedev skills and the REA skill remain. `claude plugin list` shows no clash warning.
+
+### App baseline (Node 22, matches CI)
+
+- `npm ci` OK; `npm run typecheck` OK; `npm test` → **255 passed / 67 skipped** (skips are the PostgreSQL-backed suites — no database configured on this laptop).
+- `npm run lint` initially failed only because a leftover git worktree `.claude/worktrees/code-dungeon-recovery-b0a626` (stale, clean, already an ancestor of `origin/claude/tender-cerf-ooekni` at `b8433c5`, no uncommitted or unpushed work) held built `.next-e2e` output that eslint walked into. The worktree was removed with `git worktree remove`; **`npm run lint` now passes clean**.
+
+### Unity project open + verification (first open on this laptop)
+
+| Check | Result |
+|---|---|
+| Editor reaches `ready` | **PASS** — port 7800, pid 37204. The Pipeline server started only after the Editor window was brought to the foreground (Windows throttles the package server while the window is unfocused); re-check with `unity status --until-ready` after focusing the Editor |
+| Packages resolved (exact) | **PASS** — URP 17.3.0, Input System 1.20.1, Cinemachine 3.1.7, Test Framework 1.6.0, Pipeline 1.0.0 |
+| Console errors | **0** (`consoleErrors: 0`, `compilationFailed: false`). 1 benign warning: `ADTM: Control thread waiting for realtime thread timed out` — a Unity audio-engine (Audio Device Thread Manager) startup message, environmental, not from the scaffold |
+| Build order | **PASS** — `Boot.unity` then `OvergrownGate.unity`, both enabled and first, in order |
+| EditMode test | **PASS 1/1** — `CodeDungeon.Tests.EditMode.ScaffoldSmokeTests.BootAndOvergrownGateScenesExistAndAreFirstInBuildOrder` |
+| Unity modified tracked files | **No** — `git status` under `unity/CodeDungeon` clean after open + test |
+
+**Timing on this laptop:** first project import to finish ≈ **317 s (5.3 min)**; EditMode batch test ≈ **16 s**. **No WebGL build was run** (deferred) and no scene was saved.
+
+This also re-verifies, inside the Editor, the earlier cloud-session cleanup (deleted `Assets/TutorialInfo` + `Assets/Readme.asset`; `companyName` = "Code Dungeon"): 0 console errors and EditMode 1/1.
+
+### Cost
+
+$0. Every tool is free/open-source or Unity's free tier (Unity Personal). Nothing billable was provisioned or modified.
 
