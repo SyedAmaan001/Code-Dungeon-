@@ -2,11 +2,11 @@
 /**
  * The level room's work area: one challenge at a time, answer submission, feedback and
  * progressive hints. Server actions decide everything; this component sends an answer
- * with an idempotency key and shows what the server returned. A retried request (e.g.
- * after a network error) reuses its key, so it is never counted twice.
+ * with an idempotency key and shows what the server returned. Retrying the same answer (e.g.
+ * after a network error) reuses its key, so it is never counted twice (submission-key.ts).
  */
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { revealHint, submitAnswer } from "@/app/actions/game";
 import type { PublicChallenge } from "@/learning/projection";
 import type { HintView, Notice, SubmitView } from "@/services/presenter";
@@ -14,6 +14,7 @@ import { Icon, type IconName } from "../art/icons";
 import { CHALLENGE_TYPE_LABEL } from "../labels";
 import { InlineText } from "../rich-text";
 import { AnswerInput, initialDraft, toAnswer, type Draft } from "./answer-inputs";
+import { isSettled, submissionFor, type PendingSubmission } from "./submission-key";
 
 export interface ChallengeProgress {
   attempts: number;
@@ -143,8 +144,9 @@ function Feedback({ result, onRetry }: { result: SubmitView; onRetry?: () => voi
             <Icon name="alert" size={20} /> Something went wrong
           </p>
           <p>
-            Your answer could not be checked (the connection may have dropped). Retrying is safe: it
-            will not be counted twice.
+            Your answer could not be checked (the connection may have dropped). Sending the same
+            answer again is safe: it will not be counted twice. A changed answer counts as a new
+            one.
           </p>
           {onRetry && (
             <div>
@@ -178,12 +180,26 @@ export function ChallengePanel({
   const [hints, setHints] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(challenges.map((c) => [c.id, progress[c.id]?.hints ?? []])),
   );
+  const [hintNotices, setHintNotices] = useState<Record<string, Notice[]>>({});
   const [hintError, setHintError] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState<Record<string, string>>({});
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<"submit" | "hint" | null>(null);
-  const pendingKey = useRef<Record<string, string>>({});
+  /** Answers sent without a known outcome, by challenge. */
+  const unresolved = useRef<Record<string, PendingSubmission>>({});
+  /** Blocks a second click before `pending` has rendered. */
+  const inFlight = useRef(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const focusPanel = useRef(false);
+
+  // "Next challenge" replaces the panel, including the button that had focus.
+  useEffect(() => {
+    if (!focusPanel.current) return;
+    focusPanel.current = false;
+    panelRef.current?.focus();
+  }, [selected]);
 
   const challenge = challenges[selected]!;
   const result = results[challenge.id];
@@ -194,48 +210,63 @@ export function ChallengePanel({
   const solvedRun = (id: string) => !!solvedThisRun?.includes(id);
 
   function submit() {
+    if (pending || inFlight.current) return;
     const built = toAnswer(drafts[challenge.id]!);
     if ("missing" in built) {
       setMissing((m) => ({ ...m, [challenge.id]: built.missing }));
       return;
     }
     setMissing((m) => ({ ...m, [challenge.id]: "" }));
-    const key = (pendingKey.current[challenge.id] ??= newKey());
     const id = challenge.id;
+    const submission = submissionFor(unresolved.current[id], built.answer, newKey);
+    unresolved.current[id] = submission;
+    inFlight.current = true;
     setBusy("submit");
     startTransition(async () => {
       let view: SubmitView;
       try {
         view = await submitAnswer({
-          submissionId: key,
+          submissionId: submission.key,
           levelId,
           challengeId: id,
           answer: built.answer,
         });
       } catch {
-        // Network failure: keep the key so a retry cannot be counted twice.
-        setResults((r) => ({ ...r, [id]: { status: "error" } }));
-        return;
+        // Network failure: the answer may or may not have been saved.
+        view = { status: "error" };
+      } finally {
+        inFlight.current = false;
       }
-      delete pendingKey.current[id];
+      if (isSettled(view)) delete unresolved.current[id];
       setResults((r) => ({ ...r, [id]: view }));
       if (view.status === "evaluated") router.refresh();
     });
   }
 
+  /** Retry disappears once clicked, so focus moves to the submit button first. */
+  function retry() {
+    submitRef.current?.focus();
+    submit();
+  }
+
   function hint() {
+    if (pending || inFlight.current || hintsLeft <= 0) return;
     const id = challenge.id;
+    inFlight.current = true;
     setBusy("hint");
     startTransition(async () => {
       let view: HintView;
       try {
-        view = await revealHint({ levelId, challengeId: id });
+        // `seen` lets the server replay a hint whose reply was lost instead of revealing another.
+        view = await revealHint({ levelId, challengeId: id, seen: revealed.length });
       } catch {
-        setHintError((e) => ({ ...e, [id]: "The hint could not be loaded. Try again." }));
-        return;
+        view = { status: "error" };
+      } finally {
+        inFlight.current = false;
       }
       if (view.status === "ok") {
         setHints((h) => ({ ...h, [id]: view.revealed }));
+        setHintNotices((n) => ({ ...n, [id]: view.notices }));
         setHintError((e) => ({ ...e, [id]: "" }));
         router.refresh();
       } else {
@@ -276,7 +307,10 @@ export function ChallengePanel({
     tabRefs.current[next]?.focus();
   }
 
-  const revealed = hints[challenge.id] ?? [];
+  // The server's list may be longer than ours if the reply to a hint request was lost.
+  const localHints = hints[challenge.id] ?? [];
+  const savedHints = progress[challenge.id]?.hints ?? [];
+  const revealed = savedHints.length > localHints.length ? savedHints : localHints;
   const hintsLeft = challenge.hintCount - revealed.length;
   const panelId = `challenge-panel-${selected}`;
   const isSolved = solved(challenge.id);
@@ -328,6 +362,8 @@ export function ChallengePanel({
         className="challenge"
         role="tabpanel"
         id={panelId}
+        ref={panelRef}
+        tabIndex={-1}
         aria-labelledby={`challenge-tab-${selected}`}
         key={challenge.id}
       >
@@ -346,7 +382,7 @@ export function ChallengePanel({
         </div>
 
         <p className="challenge__prompt">
-          <InlineText text={challenge.prompt} />
+          <InlineText text={challenge.prompt.trimEnd()} />
         </p>
 
         {isSolved && solvedThisRun && encounterOpen && !solvedRun(challenge.id) && (
@@ -373,9 +409,11 @@ export function ChallengePanel({
         <div className="challenge__actions">
           <button
             type="button"
+            ref={submitRef}
             className="btn btn--primary"
             onClick={submit}
-            disabled={pending || challenge.type === "code_write"}
+            disabled={challenge.type === "code_write"}
+            aria-disabled={pending}
             aria-busy={pending}
           >
             {pending && busy === "submit"
@@ -389,7 +427,7 @@ export function ChallengePanel({
               type="button"
               className="btn"
               onClick={hint}
-              disabled={pending || hintsLeft <= 0}
+              aria-disabled={pending || hintsLeft <= 0}
             >
               <Icon name="lantern" size={18} />
               {pending && busy === "hint"
@@ -403,7 +441,10 @@ export function ChallengePanel({
             <button
               type="button"
               className="btn btn--ghost"
-              onClick={() => setSelected(selected + 1)}
+              onClick={() => {
+                focusPanel.current = true;
+                setSelected(selected + 1);
+              }}
             >
               Next challenge <Icon name="arrow-right" size={18} />
             </button>
@@ -418,7 +459,7 @@ export function ChallengePanel({
 
         <div role="status" aria-live="polite">
           {result ? (
-            <Feedback result={result} onRetry={pending ? undefined : submit} />
+            <Feedback result={result} onRetry={pending ? undefined : retry} />
           ) : (
             progress[challenge.id]?.explanation && (
               <div className="feedback feedback--correct">
@@ -433,25 +474,31 @@ export function ChallengePanel({
           )}
         </div>
 
-        {(revealed.length > 0 || hintError[challenge.id]) && (
-          <div className="stack-s">
-            <h3 className="sr-only">Hints</h3>
-            <ol className="hints" aria-live="polite">
-              {revealed.map((h, i) => (
-                <li className="hint" key={i}>
-                  <span className="hint__tier">Hint {i + 1}</span>
-                  <span>
-                    <InlineText text={h} />
-                  </span>
-                </li>
-              ))}
-            </ol>
-            {hintError[challenge.id] && (
-              <p className="form-error" role="alert">
-                {hintError[challenge.id]}
-              </p>
+        {challenge.hintCount > 0 && (
+          // Always present, so screen readers announce the first hint too.
+          <div className={revealed.length > 0 ? "stack-s" : "sr-only"} aria-live="polite">
+            {revealed.length > 0 && (
+              <>
+                <h3 className="sr-only">Hints</h3>
+                <ol className="hints">
+                  {revealed.map((h, i) => (
+                    <li className="hint" key={i}>
+                      <span className="hint__tier">Hint {i + 1}</span>
+                      <span>
+                        <InlineText text={h} />
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <Notices notices={hintNotices[challenge.id] ?? []} />
+              </>
             )}
           </div>
+        )}
+        {hintError[challenge.id] && (
+          <p className="form-error" role="alert">
+            {hintError[challenge.id]}
+          </p>
         )}
       </div>
     </section>

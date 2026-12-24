@@ -33,7 +33,7 @@ Shared rules:
 
 | Action | Input (FormData) | Result |
 |---|---|---|
-| `completeOnboarding` | `handle`, `birthYear`, `birthMonth`, `visible=on` (optional) | Redirects to `/play`, or `{status:"error",message}` / `{status:"too_young"}`. Stores no age data, only `{policy, at}` of the check. Sets an `cd_age_gate` cookie for 24 hours after an under-13 answer |
+| `completeOnboarding` | `handle`, `birthYear`, `birthMonth`, `visible=on` (optional) | Redirects to `/play`, or `{status:"error",message,values}` (`values` is what was typed, so the form keeps it) / `{status:"too_young"}` (dev sign-in). In Supabase mode an under-13 answer deletes the new sign-in and redirects to `/onboarding/unavailable`. Stores no age data, only `{policy, at}` of the check. Sets an `cd_age_gate` cookie for 24 hours after an under-13 answer |
 | `updateProfile` | `handle`, `visible=on` (optional) | `{status:"saved"}` / `{status:"error",message}` |
 | `deleteAccount` | `confirmHandle` (must equal the handle), `acknowledge=on` | Redirects to `/account-deleted`, or `{status:"error",message}`. One transaction deletes the player (cascading to every player table) and the Supabase user. If the provider refuses, nothing is deleted |
 
@@ -87,9 +87,13 @@ Shared rules:
 
 ## 5. Hints (write)
 
-`revealHint(input: unknown): Promise<HintView>`. The input is strict: `{ levelId, challengeId }`.
+`revealHint(input: unknown): Promise<HintView>`. The input is strict: `{ levelId, challengeId, seen? }`. `seen` is the number of hints the client already shows for that challenge (an integer, 0 or more).
 
-Result: `{status:"ok", revealed: string[], remaining: number, notices}`, `rejected` (`no_more_hints`, `level_locked`, …), `signed_out`, `rate_limited` or `error`. Hints are tiered and revealed in order. Each reveal is recorded. Under the domain policy (`src/domain/policy.ts`), a hint removes the first-try bonus and can stop that answer counting as mastery evidence. Hint requests are rate-limited but have no idempotency key: a resend reveals the next tier.
+Result: `{status:"ok", revealed: string[], remaining: number, notices}`, `rejected` (`no_more_hints`, `level_locked`, …), `signed_out`, `rate_limited` or `error`. Hints are tiered and revealed in order. Each reveal is recorded. Under the domain policy (`src/domain/policy.ts`), a hint removes the first-try bonus and can stop that answer counting as mastery evidence. Hint requests are rate-limited.
+
+- **Resending:** if the server has recorded more than `seen` hints, it returns the hint after `seen` again and records no new hint, so a retry after a lost reply is safe. **The client must send `seen`.** Without it, every request reveals the next tier.
+- **Trust:** `seen` is untrusted. It can only replay a hint that was already revealed. It never reveals more than one new tier, skips a tier or lowers the recorded hint use.
+- **Encounters:** a replayed hint still counts as a hint in the active encounter run, so that run is not flawless.
 
 ## 6. XP, mastery, encounters, checkpoints, quests, achievements, collection
 
@@ -123,13 +127,13 @@ All of these are read through `getView` / `levelRoom` and change only as a side 
 | `devSignIn` | dev | Signed HMAC cookie. Refused in production builds |
 | `signOut` | both | Supabase sign-out, clears the dev cookie, redirects to `/` |
 | `GET /auth/callback?code&next` | supabase | `exchangeCodeForSession`, then redirects to `next` on `APP_URL`, or to `/sign-in?error=link` |
-| `GET /auth/confirm?token_hash&type&next` | supabase | `verifyOtp` for `email`, `magiclink` and `signup` only |
+| `GET /api/health` | any | `200 {"status":"ok"}` when the database answers and has this build's migrations, otherwise `503 {"status":"unavailable"}`. Public; the reason goes to the log only |
 
 `next` always passes through `safeNext()` (`src/auth/redirect.ts`): same-site paths only, no `//`, backslashes or control characters, at most 200 characters. Protected paths are `/play`, `/play/*` and `/onboarding`. The proxy redirects early, but the server-side guard is the real check.
 
 ## 9. Errors and status conventions
 
 - Actions never throw to the browser. Unexpected failures are logged server-side (message only) and return `{status:"error"}`.
-- Pages throw to `src/app/play/error.tsx`.
+- Game pages throw to `src/app/play/error.tsx`. Errors in `src/app/play/layout.tsx` (e.g. a database outage) go to `src/app/error.tsx`, because an error file does not wrap the layout beside it. Both offer a retry that refetches from the server.
 - `signed_out` from an action means the session expired: send the player to `/sign-in?next=<current path>`.
 - `rate_limited` (answers and hints) means wait. Those limits are per minute. Account actions report their limit as an `error` message instead (§2).

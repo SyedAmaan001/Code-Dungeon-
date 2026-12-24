@@ -162,4 +162,52 @@ describe("public handles", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.reason).toContain(reason);
   });
+
+  it.each([
+    "shitty",
+    "Big_Shit", // whole word after a separator
+    "BigShitAri", // whole word in camel case
+    "sh1t", // digits as letters
+    "x_5hit", // digit at the start of a word
+    "shit99", // numeric suffix
+    "s_h-i_t", // spelled out
+    "shiiiit", // stretched
+    "xXfuckXx", // refused anywhere
+    "the_rapist",
+  ])("refuses an offensive new handle: %s", (handle) => {
+    expect(validateHandle(handle)).toEqual({ ok: false, reason: "that name is not allowed" });
+  });
+
+  it.each([
+    "Therapist",
+    "Scunthorpe",
+    "Yoshito",
+    "Nazir",
+    "Nazia_7",
+    "Penistone",
+    "Grape_Vine",
+    "Drapes",
+    "Spice-Trader",
+    "Retardant",
+    "Snigger",
+    "Hancock",
+    "Dickens",
+    "Cassandra",
+    "Matsushita",
+    "Pakistan1",
+    "Class_Act",
+    "Assassin99",
+    "A_B_C",
+    "J-R-R_Tolkien",
+    "Player_1000",
+  ])("allows the ordinary name %s", (handle) => {
+    expect(validateHandle(handle)).toEqual({ ok: true, handle });
+  });
+
+  it("does not block an unchanged stored handle, only a change to a listed one", () => {
+    expect(validateHandle("sh1t", "sh1t")).toEqual({ ok: true, handle: "sh1t" });
+    expect(validateHandle("sh1t", "Ari").ok).toBe(false);
+    // Every other rule still applies to an unchanged handle.
+    expect(validateHandle("Admin", "Admin").ok).toBe(false);
+  });
 });

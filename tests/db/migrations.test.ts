@@ -40,6 +40,7 @@ describeDb("migrations", () => {
       "0004_player_path_xp",
       "0005_account_rate_limits",
       "0006_data_api_lockdown",
+      "0007_function_default_privileges",
     ];
     expect(first).toEqual({ applied: all, alreadyApplied: [] });
     const second = await migrate(db.sql, MIGRATIONS_DIR);

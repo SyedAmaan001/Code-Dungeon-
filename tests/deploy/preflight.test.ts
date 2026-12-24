@@ -10,7 +10,7 @@ const READY = {
   SUPABASE_SECRET_KEY: "sb_secret_placeholder",
   APP_URL: "https://staging.example.org",
   DATABASE_URL:
-    "postgresql://app.example-ref:placeholder@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=require",
+    "postgresql://app.example-ref:placeholder@aws-0-ap-south-1.pooler.supabase.com:6543/postgres?sslmode=verify-full",
   DATABASE_PREPARE: "false",
   DATABASE_POOL_MAX: "1",
   CONTENT_RELEASE: "public",
@@ -80,7 +80,7 @@ describe("production configuration preflight", () => {
       errors(
         checkProductionConfig({
           ...READY,
-          DATABASE_URL: READY.DATABASE_URL.replace("?sslmode=require", ""),
+          DATABASE_URL: READY.DATABASE_URL.replace("?sslmode=verify-full", ""),
         }),
       ),
     ).toEqual(["DATABASE_URL"]);
@@ -98,6 +98,34 @@ describe("production configuration preflight", () => {
     expect(
       checkProductionConfig({ ...READY, DATABASE_URL: session, DATABASE_PREPARE: "" }),
     ).toEqual([]);
+  });
+
+  it("refuses sslmode values that do not verify the server certificate", () => {
+    for (const mode of ["require", "prefer", "allow", "disable"])
+      expect(
+        errors(
+          checkProductionConfig({
+            ...READY,
+            DATABASE_URL: READY.DATABASE_URL.replace("verify-full", mode),
+          }),
+        ),
+        mode,
+      ).toEqual(["DATABASE_URL"]);
+    // A server on this machine needs no TLS (local production builds, end-to-end tests).
+    expect(
+      checkProductionConfig({
+        ...READY,
+        DATABASE_URL: "postgresql://postgres@localhost:5432/code_dungeon",
+      }),
+    ).toEqual([]);
+  });
+
+  it("checks that DATABASE_CA_CERT holds a certificate, without printing it", () => {
+    const pem = "-----BEGIN CERTIFICATE-----\nplaceholder\n-----END CERTIFICATE-----";
+    expect(checkProductionConfig({ ...READY, DATABASE_CA_CERT: pem })).toEqual([]);
+    const bad = checkProductionConfig({ ...READY, DATABASE_CA_CERT: "/etc/ssl/private-path.crt" });
+    expect(errors(bad)).toEqual(["DATABASE_CA_CERT"]);
+    expect(JSON.stringify(bad)).not.toContain("private-path");
   });
 
   it("warns that a development content release serves unreviewed levels, and rejects bad values", () => {

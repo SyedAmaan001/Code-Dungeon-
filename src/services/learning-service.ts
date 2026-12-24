@@ -58,7 +58,12 @@ export const SubmitRequest = z.strictObject({
   answer: z.unknown(),
 });
 
-export const HintRequest = z.strictObject({ levelId: Id, challengeId: Id });
+export const HintRequest = z.strictObject({
+  levelId: Id,
+  challengeId: Id,
+  /** Hints the client already shows; makes a resend safe. Untrusted (see applyHintReveal). */
+  seen: z.number().int().min(0).optional(),
+});
 
 export type RejectionCode =
   | "bad_request"
@@ -406,7 +411,7 @@ export class LearningService {
   ): { result: HintResult; record?: ProgressRecord } {
     const req = HintRequest.safeParse(body);
     if (!req.success) return { result: reject("bad_request") };
-    const { levelId, challengeId } = req.data;
+    const { levelId, challengeId, seen } = req.data;
     const level = this.published.get(levelId);
     if (!level) return { result: reject("unknown_level") };
     const challenge = level.challenges.find((c) => c.id === challengeId);
@@ -416,13 +421,15 @@ export class LearningService {
     const applied = applyHintReveal(
       this.rules,
       record.progress,
-      { levelId, challengeId },
+      { levelId, challengeId, seen },
       this.policy,
     );
     if (!applied.ok) return { result: fromDomain(applied.error) };
+    const replayed = applied.events.length === 0;
     record.progress = applied.progress;
     return {
-      record,
+      // A replayed hint changes nothing, so there is nothing to save.
+      ...(!replayed && { record }),
       result: {
         status: "ok",
         tier: applied.tier,

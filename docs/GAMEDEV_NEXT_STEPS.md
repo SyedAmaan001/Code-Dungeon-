@@ -25,10 +25,10 @@
 | P0 | T-05 | `ThirdPersonMotor` + `PlayerInputReader` (Input System) + grey-box ground and colliders (**DONE 2026-12-24** on the owner's Windows laptop; PlayMode 14/14, see `docs/UNITY_SLICE_REPORT.md` §5) | U2 | T-04 | PlayMode tests: walk, stop, slope, step, bounds |
 | P0 | T-06 | Cinemachine 3 follow rig with deoccluder; gate-reveal camera (**DONE 2026-12-24**, see `docs/UNITY_SLICE_REPORT.md` §6; owner played it: "feels alright") | U2 | T-05 | Clipping PlayMode test; owner plays the grey box |
 | P1 | T-07 | `Interactable` + prompt; 3 examine points; gate prefab with state machine (**DONE 2026-12-24**, PlayMode 36/36, EditMode 10/10, see `docs/UNITY_SLICE_REPORT.md` §7) | U2 | T-05 | PlayMode interaction tests; EditMode gate-state tests |
-| P1 | T-08 | `WorldSnapshot` projection (`src/world/snapshot.ts`) with a whitelist test | U3 | DEC-023 | Vitest: exact key set; no answer or explanation fields |
-| P1 | T-09 | `WorldBridge` C#, jslib, v0 schema; Zod schemas in the shell | U3 | T-07, T-08 | Unit tests on both sides; unknown fields rejected |
-| P1 | T-10 | `/play/world` page with react-unity-webgl (pinned), loading screen, 2D fallback, route-scoped CSP `'wasm-unsafe-eval'` | U3 | T-09 | `npm run check` green; CSP tests for both routes; `npm audit --omit=dev` |
-| P1 | T-11 | E2E: sign in → `/play/world` → simulated `RequestEnterLevel(level 1)` → Level 1 room; tampered locked id refused | U3 | T-10 | Playwright green (stub loader in CI, real build on the laptop) |
+| P1 | T-08 | `WorldSnapshot` projection (`src/world/snapshot.ts`) with a whitelist test (**DONE 2026-12-25**, see `docs/UNITY_SLICE_REPORT.md` §8) | U3 | DEC-023 | Vitest: exact key set; no answer or explanation fields |
+| P1 | T-09 | `WorldBridge` C#, jslib, v0 schema; Zod schemas in the shell (**DONE 2026-12-25**, PlayMode 43/43) | U3 | T-07, T-08 | Unit tests on both sides; unknown fields rejected |
+| P1 | T-10 | `/play/world` page with react-unity-webgl (pinned), loading screen, 2D fallback, route-scoped CSP `'wasm-unsafe-eval'` (**BUILT 2026-12-25** with Unity's own loader instead of react-unity-webgl; not yet run with a signed-in player) | U3 | T-09 | `npm run check` green; CSP tests for both routes; `npm audit --omit=dev` |
+| P1 | T-11 | E2E: sign in → `/play/world` → simulated `RequestEnterLevel(level 1)` → Level 1 room; tampered locked id refused (**WRITTEN 2026-12-25** as `e2e/world.spec.ts`; not run, needs PostgreSQL) | U3 | T-10 | Playwright green (stub loader in CI, real build on the laptop) |
 | P2 | T-12 | Look development: lighting, fog layers, modular ruins, gate sigil, distant citadel | U4 | T-06 | Reference screenshots; owner review (O-G5) |
 | P2 | T-13 | Web build hardening: Brotli and headers, size ≤ 30 MB compressed, reduced motion, profiler note | U5 | T-12 | Numbers in `docs/UNITY_SLICE_REPORT.md` |
 | P2 | T-14 | `release:audit` script: REA (when installed) + marker search over `.next/static` and the Unity build dir | U5 | — | Fails on a planted marker in a test fixture |
@@ -41,9 +41,9 @@
 Two tracks. The first doesn't wait for the second.
 
 1. **Put the existing 25-level web game on hosted staging** (Phase 7, `docs/ANTIGRAVITY_PROMPT.md`). It already works locally, so this is the quickest real release. It needs the owner to create the Supabase project and connect Vercel.
-2. **Add the Unity world as an optional page.** T-08 to T-11 with grey-box art, then art from CC0 kits (T-12), then hardening (T-13 to T-15). Make a WebGL build before any art, because size and speed on ordinary laptops (R-62) are the biggest unknown.
+2. **Add the Unity world as an optional page.** T-08 to T-11 with grey-box art, then art from CC0 kits (T-12), then hardening (T-13 to T-15). The first grey-box browser build is 14.5 MB and runs at 144 fps on Intel UHD graphics (`docs/UNITY_SLICE_REPORT.md` §8).
 
-Blockers: npm doesn't run on the Windows laptop (NVM4306; reinstall Node 22 through nvm), which stops T-08 onwards and `npm run check`. The art kits (reuse audit #25 and #26) need the owner's yes.
+Blockers: npm doesn't run on the Windows laptop (NVM4306; reinstall Node 22 through nvm), which stops `npm run check`, the browser tests and the Next.js security upgrade (R-68). PostgreSQL is missing too, so the database suites are skipped. The art kits (reuse audit #25 and #26) need the owner's yes.
 
 Tool verdicts are in `docs/OPEN_SOURCE_REUSE_AUDIT.md`, #25 to #34.
 

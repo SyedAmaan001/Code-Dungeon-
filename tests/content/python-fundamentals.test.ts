@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_POLICY, maxPathXp } from "@/domain";
 import { composeFeedback, createDefaultRegistry } from "@/learning/evaluation";
 import { findPackDirs } from "@/learning/loader";
-import { toPublicLevel } from "@/learning/projection";
+import { toPublicChallenge, toPublicLevel } from "@/learning/projection";
 import {
   prerequisiteOrder,
   reachableLevels,
@@ -131,6 +131,33 @@ describe("content/python-fundamentals — structure", () => {
         expect(pub, c.id).not.toContain(JSON.stringify(c.explanation!).slice(1, -1));
       }
     }
+  });
+});
+
+describe("content/python-fundamentals — where the right answer is shown", () => {
+  /** Shown position of the right choice, for challenges with one right option or fix. */
+  const positions = (type: "multiple_choice" | "find_fix_bug") =>
+    challenges.flatMap(({ c }) => {
+      const pub = toPublicChallenge(c);
+      if (c.type !== type) return [];
+      if (c.type === "multiple_choice" && pub.type === "multiple_choice")
+        return c.answer.correct.length === 1
+          ? [pub.options.findIndex((o) => o.id === c.answer.correct[0])]
+          : [];
+      if (c.type === "find_fix_bug" && pub.type === "find_fix_bug")
+        return [pub.fixes.findIndex((f) => f.id === c.answer.fix)];
+      return [];
+    });
+
+  it.each([
+    ["multiple_choice", 4],
+    ["find_fix_bug", 3],
+  ] as const)("%s: no position is a good guess", (type, choices) => {
+    const shown = positions(type);
+    const counts = Array.from({ length: choices }, (_, i) => shown.filter((p) => p === i).length);
+    expect(shown.length).toBeGreaterThan(10);
+    expect(Math.min(...counts), counts.join()).toBeGreaterThan(0);
+    expect(Math.max(...counts) / shown.length, counts.join()).toBeLessThanOrEqual(0.5);
   });
 });
 

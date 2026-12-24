@@ -46,11 +46,19 @@ function databaseFindings(env: Env): Finding[] {
         "must be false: DATABASE_URL uses a transaction-mode pooler (port 6543), which does not support prepared statements.",
     });
   const ssl = url.searchParams.get("sslmode");
-  if (!LOOPBACK.has(url.hostname) && ssl !== "require" && ssl !== "verify-full")
+  // postgres.js turns certificate checks off for sslmode=require, allow and prefer.
+  if (!LOOPBACK.has(url.hostname) && ssl !== "verify-full")
     findings.push({
       level: "error",
       name: "DATABASE_URL",
-      message: "points at a remote server without sslmode=require (or verify-full).",
+      message:
+        "points at a remote server without sslmode=verify-full; other modes do not verify its certificate.",
+    });
+  if (env.DATABASE_CA_CERT?.trim() && !env.DATABASE_CA_CERT.includes("-----BEGIN CERTIFICATE-----"))
+    findings.push({
+      level: "error",
+      name: "DATABASE_CA_CERT",
+      message: "must be the certificate itself in PEM format, not a file path.",
     });
   const max = Number((env.DATABASE_POOL_MAX ?? "").trim() || "5");
   if (transactionPooler && max > 2)

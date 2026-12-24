@@ -20,6 +20,23 @@ const securityHeaders = [
     : []),
 ];
 
+/**
+ * The Unity build under public/unity is compressed on disk. Browsers only unpack it, and only
+ * stream-compile the WebAssembly, when these headers describe each file.
+ */
+const unityFiles = [
+  { suffix: "js", type: "text/javascript; charset=utf-8" },
+  { suffix: "wasm", type: "application/wasm" },
+  { suffix: "data", type: "application/octet-stream" },
+];
+const unityHeaders = [
+  ...unityFiles.map(({ suffix, type }) => ({
+    source: `/unity/:file(.+\\.${suffix}(?:\\.br)?)`,
+    headers: [{ key: "Content-Type", value: type }],
+  })),
+  { source: "/unity/:file(.+\\.br)", headers: [{ key: "Content-Encoding", value: "br" }] },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -28,7 +45,7 @@ const nextConfig: NextConfig = {
   // Lets the end-to-end suite build a production copy beside a running `next dev`.
   ...(process.env.NEXT_DIST_DIR && { distDir: process.env.NEXT_DIST_DIR }),
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: securityHeaders }, ...unityHeaders];
   },
 };
 

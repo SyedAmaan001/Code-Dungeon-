@@ -197,6 +197,34 @@ describe("LearningService — hints", () => {
     });
   });
 
+  it("replays the hint when a request is resent after a lost reply", async () => {
+    const { service, store } = setup();
+    const ask = (seen: unknown) =>
+      service.requestHint("learner-a", { levelId: "fx.L001", challengeId: "fx.L001.c1", seen });
+    const first = await ask(0);
+    const saved = await store.load("learner-a", pack.meta.path.id);
+    expect(first).toMatchObject({ status: "ok", tier: 1, remaining: 2 });
+    expect(await ask(0)).toEqual(first);
+    expect(await store.load("learner-a", pack.meta.path.id)).toEqual(saved); // nothing written
+    expect(await ask(1)).toMatchObject({ status: "ok", tier: 2, remaining: 1 });
+    expect(await ask(50)).toMatchObject({ status: "ok", tier: 3, remaining: 0 });
+    expect(await ask(3)).toMatchObject({ code: "no_more_hints" });
+    expect(await submit(service, "fx.L001", "fx.L001.c1", { output: "23" })).toMatchObject({
+      xpAwarded: 10, // no first-try bonus
+    });
+  });
+
+  it.each([-1, 0.5, "0", null, Number.NaN, Infinity])("refuses seen: %s", async (seen) => {
+    const { service } = setup();
+    expect(
+      await service.requestHint("learner-a", {
+        levelId: "fx.L001",
+        challengeId: "fx.L001.c1",
+        seen,
+      }),
+    ).toMatchObject({ code: "bad_request" });
+  });
+
   it("removes the first-try bonus after a hint", async () => {
     const { service } = setup();
     await service.requestHint("learner-a", { levelId: "fx.L001", challengeId: "fx.L001.c1" });

@@ -71,7 +71,7 @@ npm test                                   # expect 33 files, 318 passed
 3. **Deploy and preflight.**
    - `npm run config:check` with the deployment's variables must show no errors.
    - Deploy the branch to the approved Vercel project.
-   - Run `npm run smoke -- https://<staging-url>`: 15/15 required.
+   - Run `npm run smoke -- https://<staging-url>`: 16/16 required.
 4. **Real-provider journeys.** These are manual, done by the owner, with you observing results:
    - Google sign-in and onboarding.
    - Unverified email refused.

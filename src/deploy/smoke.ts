@@ -5,7 +5,7 @@
  *
  * It checks what must hold on every deployment: security headers and a fresh script nonce
  * per response, signed-out redirects, the sign-in page, rejection of a forged sign-in code,
- * and no secrets or answer keys in the HTML or the browser JavaScript it references.
+ * a healthy database, and no secrets or answer keys in the HTML or the browser JavaScript it references.
  */
 
 export interface SmokeResult {
@@ -129,6 +129,14 @@ export async function runSmoke(baseUrl: string, fetchImpl: Fetch = fetch): Promi
       forgedTarget.searchParams.get("error") === "link"
         ? "rejected by Supabase mode"
         : "redirected to sign-in (not in Supabase mode)",
+  });
+
+  const health = await get("/api/health");
+  await health.text();
+  results.push({
+    name: "GET /api/health reports a working database",
+    ok: health.status === 200 && (health.headers.get("cache-control") ?? "").includes("no-store"),
+    detail: `status ${health.status}`,
   });
 
   const scripts = sameOriginScripts(homeHtml + signInHtml, base);

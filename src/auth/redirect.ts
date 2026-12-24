@@ -12,6 +12,8 @@ export function safeNext(raw: string | null | undefined): string {
   try {
     const url = new URL(raw, "https://example.invalid");
     if (url.origin !== "https://example.invalid") return DEFAULT_AFTER_SIGN_IN;
+    // Dot segments are resolved by now: `/..//host` has become `//host`, another site.
+    if (url.pathname.startsWith("//")) return DEFAULT_AFTER_SIGN_IN;
     return `${url.pathname}${url.search}`;
   } catch {
     return DEFAULT_AFTER_SIGN_IN;

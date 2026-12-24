@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { signOut } from "@/app/actions/auth";
 import { getSession } from "@/auth/server";
 import { OnboardingForm } from "@/ui/forms/onboarding-form";
 import { PublicHeader } from "@/ui/public-header";
@@ -23,6 +24,11 @@ export default async function OnboardingPage() {
             <p className="muted">Two quick questions, then the gate opens.</p>
           </div>
           <OnboardingForm />
+          <form action={signOut}>
+            <button type="submit" className="btn btn--ghost btn--block">
+              Sign out
+            </button>
+          </form>
         </div>
       </main>
     </>

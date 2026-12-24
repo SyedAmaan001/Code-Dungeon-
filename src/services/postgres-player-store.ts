@@ -562,7 +562,7 @@ export class PostgresPlayerAccounts {
     if (!current) return { ok: false, reason: "no such player" };
     let handle = current.handle;
     if (changes.handle !== undefined) {
-      const check = validateHandle(changes.handle);
+      const check = validateHandle(changes.handle, current.handle);
       if (!check.ok) return { ok: false, reason: check.reason };
       handle = check.handle;
     }

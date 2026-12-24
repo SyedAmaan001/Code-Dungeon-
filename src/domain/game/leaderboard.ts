@@ -15,6 +15,7 @@
  * Only visible players with at least `minXp` are ranked. Output exposes rank,
  * handle and XP — never player ids, emails or progress details.
  */
+import { isOffensiveHandle } from "./offensive-handles";
 import { DEFAULT_GAME_POLICY, type GamePolicy } from "./policy";
 import type { LearnerProgress } from "../progression";
 import { totalXp } from "../progression";
@@ -154,9 +155,12 @@ export type HandleCheck = { ok: true; handle: string } | { ok: false; reason: st
 /**
  * Public leaderboard handles: 3–20 characters, letters, digits, `_` or `-`,
  * starting with a letter; not a reserved word. Emails are never valid handles.
- * (Offensive-word filtering needs a maintained list and is deferred: risk R-08.)
+ *
+ * New and changed handles also pass the offensive-word filter (risk R-08). Pass the player's
+ * stored handle as `current` when saving a profile: a handle that is not changing skips the
+ * filter, so a list update never stops an existing player from saving other settings.
  */
-export function validateHandle(raw: string): HandleCheck {
+export function validateHandle(raw: string, current?: string): HandleCheck {
   const handle = raw.trim();
   if (handle.length < 3 || handle.length > 20)
     return { ok: false, reason: "use 3 to 20 characters" };
@@ -164,5 +168,7 @@ export function validateHandle(raw: string): HandleCheck {
     return { ok: false, reason: "start with a letter and use only letters, digits, _ or -" };
   if (RESERVED.has(handle.toLowerCase().replace(/[_-]/g, "")))
     return { ok: false, reason: "that name is reserved" };
+  if (handle !== current && isOffensiveHandle(handle))
+    return { ok: false, reason: "that name is not allowed" };
   return { ok: true, handle };
 }

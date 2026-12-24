@@ -6,6 +6,7 @@ Every visual asset shipped by the app is listed here (CLAUDE.md: record licences
 |---|---|---|---|
 | Zone scenes (5), zone emblems, brand mark | `src/ui/art/zone-scene.tsx` | Drawn for Code Dungeon as inline SVG in Phase 5, following the biome descriptions in `docs/VISUAL_DIRECTION.md`. Not traced or derived from the reference images. | Project-owned |
 | Reward item illustrations (10) and achievement medallion | `src/ui/art/items.tsx` | Drawn for Code Dungeon in Phase 5 in an outlined, warm-highlight style inspired by the brief; no shapes copied from `docs/visual-references/02_inventory_item_sheet.png`. | Project-owned |
+| Browser tab icon | `src/app/icon.svg` | The brand mark above, redrawn as a standalone SVG file. | Project-owned |
 | Interface icons | `src/ui/art/icons.tsx` | Drawn for Code Dungeon in Phase 5 (24×24 line icons). | Project-owned |
 | Cinzel (display) | npm `@fontsource-variable/cinzel` 5.3.0 | Natanael Gama, via Fontsource (self-hosted, no runtime requests to Google) | SIL Open Font License 1.1 |
 | Alegreya Sans (body) | npm `@fontsource/alegreya-sans` 5.3.0 | Juan Pablo del Peral / Huerta Tipográfica, via Fontsource | SIL Open Font License 1.1 |

@@ -211,6 +211,12 @@ describe("redirect safety", () => {
       "/play\r\nSet-Cookie: x=1",
       "",
       null,
+      // Dot segments that normalise to `//host`.
+      "/..//evil.example",
+      "/.//evil.example",
+      "/%2e%2e//evil.example",
+      "/a/..//evil.example",
+      "/a/%2E%2e///evil.example?x=1",
     ])
       expect(safeNext(bad)).toBe("/play");
     // Encoded characters stay encoded inside the path; they cannot change the host.

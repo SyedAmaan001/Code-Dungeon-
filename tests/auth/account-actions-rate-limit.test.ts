@@ -11,11 +11,20 @@ import { identityBucket, playerBucket } from "@/services/postgres-rate-limit";
 import { RateLimiter, type ActionLimiter } from "@/services/rate-limit";
 
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => undefined, set: vi.fn(), delete: vi.fn() }),
+  cookies: async () => ({
+    get: () => undefined,
+    getAll: () => [],
+    set: vi.fn(),
+    delete: vi.fn(),
+  }),
 }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT ${url}`);
+  },
+  unstable_rethrow: (err: Error) => {
+    if (err.message.startsWith("REDIRECT ")) throw err;
   },
 }));
 const session: {
@@ -27,7 +36,10 @@ vi.mock("@/auth/server", () => ({
   getIdentity: async () => session.identity,
   supabaseServerClient: async () => ({ auth: { signOut: async () => ({ error: null }) } }),
 }));
-vi.mock("@/auth/supabase-admin", () => ({ deleteSupabaseUser: vi.fn() }));
+vi.mock("@/auth/supabase-admin", async (original) => ({
+  ...(await original<object>()),
+  deleteSupabaseUser: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 
 const accounts = {

@@ -15,10 +15,19 @@ export function createNonce(): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
-/** The policy for one response. `dev` adds what `next dev` needs (eval for fast refresh). */
-export function contentSecurityPolicy(nonce: string, dev: boolean): string {
+/**
+ * The policy for one response. `dev` adds what `next dev` needs (eval for fast refresh).
+ * `wasm` lets WebAssembly compile, for the Unity world page only (R-63); it does not allow
+ * JavaScript eval.
+ */
+export function contentSecurityPolicy(
+  nonce: string,
+  dev: boolean,
+  { wasm = false }: { wasm?: boolean } = {},
+): string {
+  const evals = `${wasm ? " 'wasm-unsafe-eval'" : ""}${dev ? " 'unsafe-eval'" : ""}`;
   return [
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${evals}`,
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",

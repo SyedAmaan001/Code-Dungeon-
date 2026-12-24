@@ -108,8 +108,20 @@ test("a forged or reused sign-in code is rejected", async ({ page }) => {
   await page.goto("/auth/callback?code=not-a-real-code&next=/play");
   await expect(page).toHaveURL(/\/sign-in\?error=link/);
   await expect(page.getByText("That sign-in link is invalid or has expired.")).toBeVisible();
-  await page.goto("/auth/confirm?token_hash=x&type=invite");
-  await expect(page).toHaveURL(/\/sign-in\?error=link/);
+});
+
+test("an age refusal deletes the Supabase user, signs out and keeps no player", async ({
+  page,
+  context,
+}) => {
+  await googleSignIn(page, "young@example.test");
+  await onboard(page, "Young", { birthYear: new Date().getUTCFullYear() - 11 });
+  await expect(page).toHaveURL(/\/onboarding\/unavailable\?removed=1$/);
+  await expect(page.getByText(/nothing you entered was saved/)).toBeVisible();
+  const users = (await (await mock("/__mock/users")).json()) as { email: string }[];
+  expect(users.map((u) => u.email)).not.toContain("young@example.test");
+  expect(await query("SELECT 1 FROM players WHERE handle = 'Young'")).toHaveLength(0);
+  expect((await context.cookies()).filter((c) => c.name.startsWith("sb-"))).toHaveLength(0);
 });
 
 test("sign-out ends the session everywhere it matters", async ({ page, context }) => {

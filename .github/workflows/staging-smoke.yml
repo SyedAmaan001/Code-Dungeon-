@@ -1,0 +1,45 @@
+name: Staging smoke test
+
+# Manual only: Actions > Staging smoke test > Run workflow. Read-only GET requests as an
+# anonymous visitor (src/deploy/smoke.ts); needs no secrets and never writes data.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Deployment origin, e.g. https://staging.example.org (no path or query)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The input reaches the shell only as this variable, never by ${{ }} inside a script.
+      SMOKE_URL: ${{ inputs.url }}
+    steps:
+      - name: Check the URL
+        run: |
+          pattern='^https://[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?(:[0-9]{1,5})?/?$'
+          if [[ ! "$SMOKE_URL" =~ $pattern ]]; then
+            echo "::error::Enter an https origin only, such as https://staging.example.org"
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Run the smoke test
+        run: npm run smoke -- "$SMOKE_URL"

@@ -18,3 +18,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /.next-e2e/
+
+# Unity WebGL output, copied in at deploy time (docs/UNITY_WORLD_ARCHITECTURE.md §6)
+/public/unity/

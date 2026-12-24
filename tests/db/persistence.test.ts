@@ -309,6 +309,27 @@ describeDb("PostgreSQL persistence", () => {
     });
   }, 60_000);
 
+  it("replays a resent hint like the in-memory store, through both write paths", async () => {
+    const memory = new LearningService({ pack: python, store: new InMemoryProgressStore() });
+    const id = await player("Resender");
+    const { game, learning } = postgresServices(db, python);
+    // Concurrent copies of the first request, then replays, an over-claim and the end.
+    const ask = (seen: number) => ({ levelId: "py.L001", challengeId: "py.L001.c1", seen });
+    const copies = await Promise.all([ask(0), ask(0)].map((b) => game.requestHint(id, b)));
+    const expected = await memory.requestHint("m", ask(0));
+    expect(expected).toMatchObject({ status: "ok", tier: 1 });
+    expect(copies.map((c) => c.learning)).toEqual([expected, expected]);
+    for (const [i, seen] of [0, 1, 0, 50, 2, 3].entries()) {
+      const actual =
+        i % 2
+          ? await learning.requestHint(id, ask(seen))
+          : (await game.requestHint(id, ask(seen))).learning;
+      expect(actual).toEqual(await memory.requestHint("m", ask(seen)));
+    }
+    const level = await learning.getLevel(id, "py.L001");
+    expect(level.status === "ok" && level.challenges["py.L001.c1"]!.hints).toHaveLength(3);
+  });
+
   it("refuses unknown or malformed player ids", async () => {
     const pg = postgresServices(db, python);
     const body = {

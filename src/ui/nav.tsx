@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./art/icons";
+import { WORLD_PATH } from "./world/config";
 
 const LINKS: { href: string; label: string; icon: IconName }[] = [
   { href: "/play", label: "Home", icon: "home" },
@@ -19,13 +20,15 @@ function isCurrent(pathname: string, href: string) {
 
 export function GameNav({ variant }: { variant: "top" | "bottom" }) {
   const pathname = usePathname();
+  // Leaving the 3D world loads a new document, which restores the normal security policy.
+  const NavLink = pathname === WORLD_PATH ? "a" : Link;
   return (
     <nav
       className={variant === "top" ? "nav nav--top" : "bottomnav"}
       aria-label={variant === "top" ? "Game" : "Game (mobile)"}
     >
       {LINKS.map((l) => (
-        <Link
+        <NavLink
           key={l.href}
           href={l.href}
           className="nav__link"
@@ -33,7 +36,7 @@ export function GameNav({ variant }: { variant: "top" | "bottom" }) {
         >
           <Icon name={l.icon} size={variant === "top" ? 18 : 22} />
           <span>{l.label}</span>
-        </Link>
+        </NavLink>
       ))}
     </nav>
   );

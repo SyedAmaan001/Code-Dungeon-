@@ -285,4 +285,41 @@ describe("hints", () => {
     });
     expect(levelView(rules, p, "L1").status).toBe("in_progress");
   });
+
+  it("replays an already revealed hint without changing progress, even after the last tier", () => {
+    let p = emptyProgress("p");
+    for (let i = 0; i < 3; i++) p = hint(p, "L1", "L1.ex");
+    const before = structuredClone(p);
+    for (const seen of [0, 1, 2])
+      expect(applyHintReveal(rules, p, { levelId: "L1", challengeId: "L1.ex", seen })).toEqual({
+        ok: true,
+        progress: before,
+        tier: seen + 1,
+        events: [],
+      });
+    expect(
+      applyHintReveal(rules, p, { levelId: "L1", challengeId: "L1.ex", seen: 3 }),
+    ).toMatchObject({ ok: false, error: { code: "no_more_hints" } });
+  });
+
+  it("never skips tiers or reveals more when the client claims to have seen more", () => {
+    const r = applyHintReveal(rules, emptyProgress("p"), {
+      levelId: "L1",
+      challengeId: "L1.ex",
+      seen: 99,
+    });
+    expect(r).toMatchObject({ ok: true, tier: 1 });
+    expect(r.ok && r.progress.levels.L1!.challenges["L1.ex"]!.hintsRevealed).toBe(1);
+  });
+
+  it("a replayed hint still blocks mastery", () => {
+    let p = hint(emptyProgress("p"), "L1", "L1.check");
+    const r = applyHintReveal(rules, p, { levelId: "L1", challengeId: "L1.check", seen: 0 });
+    if (!r.ok) throw new Error();
+    p = r.progress;
+    expect(p.levels.L1!.challenges["L1.check"]).toMatchObject({
+      hintsRevealed: 1,
+      hintsSinceLastAttempt: 1,
+    });
+  });
 });

@@ -38,6 +38,7 @@ export function OnboardingForm() {
       </div>
     );
 
+  const values = state.status === "error" ? state.values : undefined;
   return (
     <form action={action} className="stack">
       <div className="field">
@@ -48,6 +49,7 @@ export function OnboardingForm() {
           id="handle"
           name="handle"
           className="input"
+          defaultValue={values?.handle}
           required
           minLength={3}
           maxLength={20}
@@ -68,7 +70,15 @@ export function OnboardingForm() {
             <label className="sr-only" htmlFor="birthMonth">
               Birth month
             </label>
-            <select id="birthMonth" name="birthMonth" className="select" required defaultValue="">
+            {/* Keyed: React applies a select's new default only when the element is created. */}
+            <select
+              key={values?.birthMonth ?? ""}
+              id="birthMonth"
+              name="birthMonth"
+              className="select"
+              required
+              defaultValue={values?.birthMonth ?? ""}
+            >
               <option value="" disabled>
                 Month
               </option>
@@ -87,6 +97,7 @@ export function OnboardingForm() {
               id="birthYear"
               name="birthYear"
               className="input"
+              defaultValue={values?.birthYear}
               inputMode="numeric"
               pattern="[0-9]{4}"
               placeholder="Year (YYYY)"
@@ -99,7 +110,7 @@ export function OnboardingForm() {
       </fieldset>
 
       <label className="check">
-        <input type="checkbox" name="visible" />
+        <input type="checkbox" name="visible" defaultChecked={values?.visible} />
         <span>
           Show my handle and XP on the leaderboard
           <span className="field__hint" style={{ display: "block" }}>

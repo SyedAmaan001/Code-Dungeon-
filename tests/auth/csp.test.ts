@@ -25,4 +25,11 @@ describe("content security policy (R-52)", () => {
   it("adds eval only for next dev", () => {
     expect(contentSecurityPolicy("n", true)).toContain("'unsafe-eval'");
   });
+
+  it("adds WebAssembly, but never JavaScript eval, only when asked", () => {
+    expect(contentSecurityPolicy("n", false)).not.toContain("wasm-unsafe-eval");
+    const world = contentSecurityPolicy("n", false, { wasm: true });
+    expect(world).toContain("script-src 'self' 'nonce-n' 'strict-dynamic' 'wasm-unsafe-eval';");
+    expect(world).not.toContain("'unsafe-eval'");
+  });
 });

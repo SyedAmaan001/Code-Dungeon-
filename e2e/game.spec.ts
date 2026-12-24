@@ -328,6 +328,95 @@ test.describe("offline", () => {
     );
     expect(rows[0]!.n).toBe(1);
   });
+
+  test("a lost reply is not counted twice, and an edited answer gets its own verdict", async ({
+    page,
+  }) => {
+    await signIn(page, "lena");
+    await onboard(page, "Lena");
+    const l1 = level(1);
+    const right = (l1.challenges[0] as { answer: { output: string } }).answer.output;
+    await page.goto(`/play/level/${l1.id}`);
+    const panel = page.getByRole("tabpanel");
+    const submitButton = panel.getByRole("button", { name: /^Submit/ });
+    const submissions = async () =>
+      (
+        await query<{ n: number }>(
+          `SELECT count(*)::int AS n FROM submissions s JOIN players p ON p.id = s.player_id
+           WHERE p.handle = 'Lena'`,
+        )
+      )[0]!.n;
+    /** The server handles the next answer, but the browser never hears back. */
+    let lose = false;
+    const loseNextReply = () => (lose = true);
+    await page.route("**/play/level/**", async (route) => {
+      if (!lose || route.request().method() !== "POST") return route.fallback();
+      lose = false;
+      await route.fetch();
+      await route.abort();
+    });
+
+    loseNextReply();
+    await panel.locator("textarea").fill("definitely wrong");
+    await submitButton.click();
+    await expect(page.getByText("Something went wrong")).toBeVisible();
+    expect(await submissions()).toBe(1);
+    await page.getByRole("button", { name: "Retry" }).click();
+    await expect(panel.locator(".feedback__head")).toContainText("already counted");
+    await expect(submitButton).toBeFocused();
+    expect(await submissions()).toBe(1);
+
+    loseNextReply();
+    await panel.locator("textarea").fill("still wrong");
+    await submitButton.click();
+    await expect(page.getByText("Something went wrong")).toBeVisible();
+    await panel.locator("textarea").fill(right);
+    await submitButton.click();
+    await expect(panel.locator(".feedback__head")).toHaveText("Correct");
+    expect(await submissions()).toBe(3);
+
+    // A hint whose reply is lost is shown on the next click, not skipped past.
+    loseNextReply();
+    await panel.getByRole("button", { name: /Reveal hint 1/ }).click();
+    await expect(page.getByText("The hint could not be loaded")).toBeVisible();
+    await panel.getByRole("button", { name: /Reveal hint 1/ }).click();
+    await expect(panel.locator(".hint")).toHaveCount(1);
+    await expect(panel.getByRole("button", { name: /Reveal hint 2/ })).toBeVisible();
+  });
+});
+
+test("keyboard focus survives submitting, revealing a hint and moving on", async ({ page }) => {
+  await signIn(page, "kay");
+  await onboard(page, "Kay");
+  const l1 = level(1);
+  await page.goto(`/play/level/${l1.id}`);
+  const panel = page.getByRole("tabpanel");
+  await panel.locator("textarea").fill("definitely wrong");
+  const submitButton = panel.getByRole("button", { name: /^Submit/ });
+  await submitButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel.locator(".feedback__head")).toContainText("Not quite");
+  await expect(submitButton).toBeFocused();
+
+  const hintButton = panel.getByRole("button", { name: /hint/i });
+  await hintButton.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel.locator(".hint")).toHaveCount(1);
+  await expect(hintButton).toBeFocused();
+
+  await panel.getByRole("button", { name: "Next challenge" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("tab").nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(panel).toBeFocused();
+});
+
+test("robots.txt and the icon are served without signing in", async ({ request }) => {
+  const robots = await request.get("/robots.txt", { maxRedirects: 0 });
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/Disallow: \/\s*$/);
+  const icon = await request.get("/icon.svg", { maxRedirects: 0 });
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()["content-type"]).toContain("image/svg+xml");
 });
 
 test("the leaderboard ranks visible players by verified XP", async ({ page }) => {

@@ -344,16 +344,26 @@ export function applyAttempt(
   return { ok: true, progress, events };
 }
 
-/** Reveal the next hint tier (strictly in order). */
+/**
+ * Reveal the next hint tier (strictly in order).
+ *
+ * `seen` is how many hints the client already shows. It is untrusted and can only cause a
+ * replay: below the recorded count, the hint after `seen` is returned again and nothing
+ * changes, so a request resent after a lost reply is safe. Any other value reveals one tier.
+ */
 export function applyHintReveal(
   rules: PathRules,
   current: LearnerProgress,
-  input: { levelId: string; challengeId: string },
+  input: { levelId: string; challengeId: string; seen?: number | undefined },
   policy: ProgressionPolicy = DEFAULT_POLICY,
 ): Outcome<{ progress: LearnerProgress; events: ProgressionEvent[]; tier: number }> {
   const found = locate(rules, current, input.levelId, input.challengeId, policy);
   if (!found.ok) return found;
   const { level, challenge } = found;
+
+  const recorded = current.levels[level.id]?.challenges[challenge.id]?.hintsRevealed ?? 0;
+  if (input.seen !== undefined && input.seen < recorded)
+    return { ok: true, progress: current, tier: input.seen + 1, events: [] };
 
   const progress = structuredClone(current);
   const lp = (progress.levels[level.id] ??= { challenges: {} });

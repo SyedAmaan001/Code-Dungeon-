@@ -1,5 +1,5 @@
 /**
- * Migration 0006 (DEC-022): on a host with Supabase-style Data API roles and default grants,
+ * Migrations 0006 and 0007 (DEC-022): on a host with Supabase-style Data API roles and default grants,
  * those roles end up with no access to any Code Dungeon table, sequence or function, now or
  * for objects created later, while the application role keeps its own grants.
  */
@@ -9,7 +9,7 @@ import { createTestDatabase, describeDb, MIGRATIONS_DIR, type TestDatabase } fro
 
 const API_ROLES = ["anon", "authenticated", "service_role"];
 
-describeDb("Data API lockdown (migration 0006)", () => {
+describeDb("Data API lockdown (migrations 0006 and 0007)", () => {
   let db: TestDatabase;
 
   beforeAll(async () => {
@@ -64,6 +64,20 @@ describeDb("Data API lockdown (migration 0006)", () => {
     const [row] = await db.sql`SELECT has_table_privilege('anon', 'later_table', 'SELECT') AS ok`;
     expect(row!.ok).toBe(false);
     await db.sql`DROP TABLE later_table`;
+  });
+
+  it("keeps future functions closed to everyone until they are granted", async () => {
+    await db.sql`CREATE FUNCTION later_function() RETURNS int LANGUAGE sql AS 'SELECT 1'`;
+    const [row] = await db.sql`
+      SELECT has_function_privilege('public', 'later_function()', 'EXECUTE') AS everyone,
+             has_function_privilege('anon', 'later_function()', 'EXECUTE') AS anon,
+             has_function_privilege('code_dungeon_app', 'later_function()', 'EXECUTE') AS app`;
+    expect(row).toEqual({ everyone: false, anon: false, app: false });
+    await db.sql`GRANT EXECUTE ON FUNCTION later_function() TO code_dungeon_app`;
+    const [granted] = await db.sql`
+      SELECT has_function_privilege('code_dungeon_app', 'later_function()', 'EXECUTE') AS app`;
+    expect(granted!.app).toBe(true);
+    await db.sql`DROP FUNCTION later_function()`;
   });
 
   it("keeps the application role's own grants", async () => {

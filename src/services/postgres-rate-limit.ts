@@ -38,8 +38,8 @@ export class PostgresRateLimiter implements ActionLimiter {
   }
 }
 
-/** Account writes that have their own budget (migration 0005). */
-export type AccountAction = "profile" | "onboarding" | "delete";
+/** Actions that have their own budget (migration 0005). */
+export type AccountAction = "profile" | "onboarding" | "delete" | "magic_link";
 
 /** Bucket for a signed-in player's account write (the id comes from the verified session). */
 export function playerBucket(playerId: string, action: AccountAction): string {
@@ -50,6 +50,11 @@ export function playerBucket(playerId: string, action: AccountAction): string {
 export function identityBucket(provider: string, subject: string, action: AccountAction): string {
   const hash = createHash("sha256").update(`${provider}\u0000${subject}`).digest("hex");
   return `identity:${hash}:${action}`;
+}
+
+/** Bucket for sign-in links sent to one address. Stores only a hash, never the address. */
+export function emailBucket(email: string): string {
+  return identityBucket("email", email.trim().toLowerCase(), "magic_link");
 }
 
 /**

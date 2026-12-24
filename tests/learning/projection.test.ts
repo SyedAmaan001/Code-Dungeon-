@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { challengeKeys } from "@/learning/keys";
-import { displayOrder, toPublicLevel } from "@/learning/projection";
+import { displayOrder, toPublicChallenge, toPublicLevel } from "@/learning/projection";
 import type { Challenge, Level } from "@/learning/schema";
 import { loadOrThrow, VALID_SMALL } from "../support/packs";
 
@@ -73,6 +73,29 @@ describe("public projection", () => {
   it("server-only keys carry the answers the projection withholds", () => {
     const keys = challengeKeys(pack.levels[0]!);
     expect(keys.get("fx.L001.c1")?.answer).toEqual({ output: "23", acceptedVariants: [] });
+  });
+
+  it("shows options in a stable order that ignores the answer key and keeps ids with text", () => {
+    const level = pack.levels.find((l) => l.challenges.some((c) => c.type === "multiple_choice"))!;
+    const c = level.challenges.find((x) => x.type === "multiple_choice");
+    if (c?.type !== "multiple_choice") throw new Error("fixture changed");
+    const options = ["a", "b", "c", "d", "e", "f"].map((id) => ({
+      ...c.options[0]!,
+      id,
+      text: `T${id}`,
+    }));
+    const shown = (correct: string) => {
+      const pub = toPublicChallenge({ ...c, options, answer: { correct: [correct] } });
+      if (pub.type !== "multiple_choice") throw new Error();
+      return pub.options;
+    };
+    expect(shown("a")).toEqual(shown("a"));
+    expect(shown("a")).toEqual(shown("f"));
+    expect(shown("a").map((o) => o.id)).not.toEqual(options.map((o) => o.id));
+    expect([...shown("a")].sort((x, y) => x.id.localeCompare(y.id))).toEqual(
+      options.map((o) => ({ id: o.id, text: o.text })),
+    );
+    expect(options.map((o) => o.id).join("")).toBe("abcdef"); // input not mutated
   });
 
   it("shows order_lines deterministically and never in an accepted order", () => {

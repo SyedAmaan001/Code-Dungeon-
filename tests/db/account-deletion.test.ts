@@ -4,6 +4,7 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IdentityResult } from "@/auth/identity";
+import { SupabaseDeleteError } from "@/auth/supabase-admin";
 import { GameService } from "@/services/game-service";
 import { LearningService } from "@/services/learning-service";
 import {
@@ -16,11 +17,14 @@ import { createTestDatabase, describeDb, type TestDatabase } from "../support/db
 import { loadOrThrow, VALID_SMALL } from "../support/packs";
 
 // ---- module mocks for the server action (Next.js request APIs and the session) ----
-const cookieJar = { delete: vi.fn(), get: vi.fn(), set: vi.fn() };
+const cookieJar = { delete: vi.fn(), get: vi.fn(), getAll: () => [], set: vi.fn() };
 vi.mock("next/headers", () => ({ cookies: async () => cookieJar }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw new Error(`REDIRECT ${url}`);
+  },
+  unstable_rethrow: (err: Error) => {
+    if (err.message.startsWith("REDIRECT ")) throw err;
   },
 }));
 const session: {
@@ -34,7 +38,8 @@ vi.mock("@/auth/server", () => ({
   supabaseServerClient: async () => ({ auth: { signOut } }),
 }));
 const deleteSupabaseUser = vi.fn(async (...args: [unknown, string]) => void args);
-vi.mock("@/auth/supabase-admin", () => ({
+vi.mock("@/auth/supabase-admin", async (original) => ({
+  ...(await original<object>()),
   deleteSupabaseUser: (cfg: unknown, id: string) => deleteSupabaseUser(cfg, id),
 }));
 let accounts: PostgresPlayerAccounts;
@@ -217,11 +222,25 @@ describeDb("account deletion", () => {
       const p = await makePlayer("Refused", { provider: "supabase", subject: "uuid-refused" });
       const before = await countRows(p.playerId);
       await signInAs(p, "supabase", "uuid-refused");
-      deleteSupabaseUser.mockRejectedValueOnce(new Error("503"));
+      deleteSupabaseUser.mockRejectedValueOnce(new SupabaseDeleteError(403));
       const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
       expect(
         await deleteAccount(idle, form({ confirmHandle: "Refused", acknowledge: "on" })),
       ).toMatchObject({ status: "error", message: expect.stringContaining("Nothing was deleted") });
+      quiet.mockRestore();
+      expect(await countRows(p.playerId)).toEqual(before);
+    });
+
+    it("keeps all game data, and claims nothing, when Supabase's answer is lost", async () => {
+      Object.assign(process.env, supabaseEnv, { SUPABASE_SECRET_KEY: "sb_secret_test" });
+      const p = await makePlayer("Unsure", { provider: "supabase", subject: "uuid-unsure" });
+      const before = await countRows(p.playerId);
+      await signInAs(p, "supabase", "uuid-unsure");
+      deleteSupabaseUser.mockRejectedValueOnce(new SupabaseDeleteError(0));
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(
+        await deleteAccount(idle, form({ confirmHandle: "Unsure", acknowledge: "on" })),
+      ).toMatchObject({ status: "error", message: expect.stringContaining("couldn't confirm") });
       quiet.mockRestore();
       expect(await countRows(p.playerId)).toEqual(before);
     });

@@ -17,10 +17,18 @@ import { currentTheme } from "@/ui/current-theme";
 import { OnyxMotion } from "@/ui/onyx-motion";
 import "./app.css";
 
+const DESCRIPTION =
+  "Learn Python by exploring an illustrated fantasy dungeon: real lessons, server-checked challenges and saved progress.";
+
 export const metadata: Metadata = {
   title: { default: "Code Dungeon", template: "%s · Code Dungeon" },
-  description:
-    "Learn Python by exploring an illustrated fantasy dungeon: real lessons, server-checked challenges and saved progress.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Code Dungeon",
+    title: "Code Dungeon",
+    description: DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

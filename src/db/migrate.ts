@@ -60,6 +60,8 @@ export async function migrate(sql: Sql, dir: string): Promise<MigrationReport> {
   const report: MigrationReport = { applied: [], alreadyApplied: [] };
   for (const m of migrations) {
     await sql.begin(async (tx) => {
+      // A migration, or waiting for another runner's lock, may take longer than app queries may.
+      await tx`SET LOCAL statement_timeout = 0`;
       await tx`SELECT pg_advisory_xact_lock(${LOCK_KEY})`;
       const [row] = await tx<
         { checksum: string }[]

@@ -17,7 +17,7 @@ const goodHeaders = () => {
 };
 
 /** A fake deployment; `broken` switches one behaviour off to prove the check catches it. */
-function deployment(broken?: "nonce" | "redirect" | "leak" | "callback") {
+function deployment(broken?: "nonce" | "redirect" | "leak" | "callback" | "health") {
   const seen: string[] = [];
   const fetchImpl = async (url: string, init?: RequestInit) => {
     seen.push(`${init?.method ?? "GET"} ${url}`);
@@ -34,6 +34,11 @@ function deployment(broken?: "nonce" | "redirect" | "leak" | "callback") {
       return new Response(null, {
         status: broken === "redirect" ? 200 : 307,
         headers: { location: "/sign-in?next=%2Fplay" },
+      });
+    if (pathname === "/api/health")
+      return new Response('{"status":"ok"}', {
+        status: broken === "health" ? 503 : 200,
+        headers: { "cache-control": "no-store" },
       });
     if (pathname === "/auth/callback")
       return new Response(null, {
@@ -67,6 +72,7 @@ describe("deployment smoke test", () => {
     ["nonce", "page scripts carry the nonce"],
     ["redirect", "signed-out /play redirects to sign-in"],
     ["callback", "a forged sign-in code is refused"],
+    ["health", "GET /api/health reports a working database"],
     ["leak", "no secrets or answer keys in pages and 1 script(s)"],
   ] as const)("fails when %s is broken", async (broken, check) => {
     const results = await runSmoke("https://staging.example.org", deployment(broken).fetchImpl);

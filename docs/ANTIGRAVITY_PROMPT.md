@@ -53,7 +53,7 @@ Don't re-audit the whole repository; the handoff records what was verified. Read
   - Leaderboard totals live in `player_path_xp`, maintained by a trigger; `leaderboard_page()` ranks in SQL.
   - Account writes are rate-limited (`account_rate_limit_hit()`).
   - Migration 0006 locks the Supabase Data API roles out.
-- **Deployment helpers:** `npm run config:check` (production preflight; prints variable names, never values) and `npm run smoke -- <url>` (read-only, credential-free, 15 checks).
+- **Deployment helpers:** `npm run config:check` (production preflight; prints variable names, never values) and `npm run smoke -- <url>` (read-only, credential-free, 16 checks).
 
 ## 4. Local environment (Windows laptop, Git Bash)
 
@@ -165,8 +165,8 @@ Do these in order, each through LOOP A.
 - The database password goes into their password manager only.
 - Then, in the dashboard: **Integrations › Data API › turn "Enable Data API" off** (`docs/cloud-plan.md` §4.2).
 - The owner then creates `.env.staging.local` in the worktree root (it is git-ignored by `.env.*`; confirm with `git check-ignore -v .env.staging.local`). It holds:
-  - `STAGING_SESSION_DATABASE_URL` = the **shared pooler, session mode, port 5432** URI with `?sslmode=require`
-  - `STAGING_TRANSACTION_DATABASE_URL` = the **shared pooler, transaction mode, port 6543** URI with `?sslmode=require`
+  - `STAGING_SESSION_DATABASE_URL` = the **shared pooler, session mode, port 5432** URI with `?sslmode=verify-full`
+  - `STAGING_TRANSACTION_DATABASE_URL` = the **shared pooler, transaction mode, port 6543** URI with `?sslmode=verify-full`
 - Verify: both variables are present (names only).
 
 **7.2 Migrations and the R-44 role check (you)**
@@ -188,7 +188,7 @@ Do these in order, each through LOOP A.
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - `SUPABASE_SECRET_KEY`
   - `APP_URL=https://<vercel-url>`
-  - `DATABASE_URL` = the transaction pooler (6543) URL with `sslmode=require`
+  - `DATABASE_URL` = the transaction pooler (6543) URL with `sslmode=verify-full`, and `DATABASE_CA_CERT` = the Supabase database certificate (PEM text)
   - `DATABASE_PREPARE=false`
   - `DATABASE_POOL_MAX=1`
   - `CONTENT_RELEASE=development`
@@ -199,7 +199,7 @@ Do these in order, each through LOOP A.
 - In a Google Cloud project `code-dungeon-staging`, set up the OAuth consent screen: External, app name "Code Dungeon (staging)", **scopes `openid`, `email`, `profile` only**.
 - Create a Web OAuth client with the authorised redirect URI `https://<ref>.supabase.co/auth/v1/callback`.
 - In Supabase › Auth › Providers › Google, paste the client ID and secret.
-- In Supabase › Auth › URL configuration: Site URL = `APP_URL`, redirect allow-list = `APP_URL/auth/callback` and `APP_URL/auth/confirm`.
+- In Supabase › Auth › URL configuration: Site URL = `APP_URL`, redirect allow-list = `APP_URL/auth/callback`.
 
 **7.5 Email**
 - For an owner-only first run, Supabase's built-in sender works only for project team members, at 2 emails/hour.
@@ -235,7 +235,7 @@ Record each result with evidence. Only then mark R-47 and R-51 as verified in `d
 Phase 7 is done when all of these hold:
 - Staging is reachable over https.
 - `config:check` shows 0 errors.
-- `smoke` passes 15/15 against staging.
+- `smoke` passes 16/16 against staging.
 - The R-44 checks pass, and 0006 is verified on the host.
 - All 5 real journeys are observed and recorded.
 - `docs/PHASE_7_REPORT.md` exists.

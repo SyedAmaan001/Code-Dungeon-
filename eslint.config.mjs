@@ -23,6 +23,9 @@ export default defineConfig([
     "node_modules/**",
     "coverage/**",
     "next-env.d.ts",
+    // Unity: generated caches, and the browser build copied in for local play.
+    "unity/**",
+    "public/unity/**",
   ]),
   {
     files: ["src/domain/**/*.ts"],

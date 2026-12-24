@@ -116,7 +116,7 @@ export function toPublicChallenge(c: Challenge): PublicChallenge {
       return {
         ...base,
         type: c.type,
-        options: c.options.map((o) => ({ id: o.id, text: o.text })),
+        options: shuffleById(c.id, c.options).map((o) => ({ id: o.id, text: o.text })),
         allowMultiple: c.allowMultiple,
       };
     case "predict_output":
@@ -156,11 +156,29 @@ export function toPublicChallenge(c: Challenge): PublicChallenge {
         type: c.type,
         language: c.language,
         code: c.code,
-        fixes: c.fixes.map((f) => ({ id: f.id, text: f.text })),
+        fixes: shuffleById(c.id, c.fixes).map((f) => ({ id: f.id, text: f.text })),
       };
     case "code_write":
       return { ...base, type: c.type, language: c.language, starterCode: c.starterCode };
   }
+}
+
+/**
+ * Authors tend to write the right option first. Show options in a fixed shuffled order that
+ * depends only on the challenge id, never on the answer key. Ids stay with their options, so
+ * grading and per-answer feedback do not change.
+ */
+function shuffleById<T>(challengeId: string, items: readonly T[]): T[] {
+  return shuffle([...items], mulberry32(hashString(challengeId)));
+}
+
+/** Fisher-Yates, in place. */
+function shuffle<T>(items: T[], random: () => number): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [items[i], items[j]] = [items[j]!, items[i]!];
+  }
+  return items;
 }
 
 type OrderLines = Extract<Challenge, { type: "order_lines" }>;
@@ -176,10 +194,7 @@ export function displayOrder(c: OrderLines): OrderLines["lines"] {
   const random = mulberry32(hashString(c.id));
   const lines = [...c.lines];
   for (let attempt = 0; attempt < 20; attempt++) {
-    for (let i = lines.length - 1; i > 0; i--) {
-      const j = Math.floor(random() * (i + 1));
-      [lines[i], lines[j]] = [lines[j]!, lines[i]!];
-    }
+    shuffle(lines, random);
     if (!accepted.has(lines.map((l) => l.id).join("|"))) return lines;
   }
   // Pathological case (e.g. every permutation accepted): fall back to a rotation.

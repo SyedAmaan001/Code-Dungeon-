@@ -8,6 +8,7 @@ import { ItemArt } from "@/ui/art/items";
 import { ZoneScene } from "@/ui/art/zone-scene";
 import { formatXp, plural } from "@/ui/labels";
 import { QuestCard } from "@/ui/quest";
+import { WORLD_PATH, worldClientEnabled } from "@/ui/world/config";
 import { loadPlayerView } from "./data";
 
 export const metadata: Metadata = { title: "Home" };
@@ -80,6 +81,12 @@ export default async function HomePage() {
             <Link className="btn" href="/play/map">
               <Icon name="map" size={18} /> Open the map
             </Link>
+            {/* A plain link: the world page needs its own document and security policy. */}
+            {worldClientEnabled(process.env) && levels.length > 0 && (
+              <a className="btn" href={WORLD_PATH}>
+                <Icon name="spark" size={18} /> Explore in 3D (preview)
+              </a>
+            )}
           </div>
         </div>
       </section>

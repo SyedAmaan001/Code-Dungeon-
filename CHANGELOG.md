@@ -1,5 +1,14 @@
 # Changelog
 
+## V1 readiness round (2026-12-25)
+
+- **World:** the Unity grey box is connected to a new `/play/world` page (off unless `WORLD_CLIENT=on`). First browser build: 14.5 MB, 144 fps on Intel UHD graphics.
+- **Security and accounts:** closed an open redirect after sign-in; a refused under-13 sign-in is deleted from Supabase; remote databases must use `sslmode=verify-full` (`DATABASE_CA_CERT` for a private authority); sign-in links are limited per address; `/auth/confirm` removed; migration 0007 stops new database functions being public by default.
+- **Operations:** `/api/health`, a startup configuration check, database timeouts, a staging smoke workflow and a leaderboard totals check.
+- **Lessons:** three false statements corrected, five questions made fair, code and lists keep their line breaks, and answer options are shuffled the same way for everyone. Still AI-reviewed only: 0 of 25 levels have a human review.
+- **Interface:** safer retries when an answer's result is lost, clearer error pages, an icon and `robots.txt` (closed unless `SITE_PUBLIC=true`).
+- **Not run:** the PostgreSQL suites and all Playwright tests (no database on this laptop). Next.js needs a security upgrade (R-68).
+
 ## T-07 interaction and gate (2026-12-24)
 
 - The grey box has three examine points, an on-screen prompt and a gate that is sealed, open or opened. Using the gate only asks to enter a level; the server still decides. Unity tests: PlayMode 36/36, EditMode 10/10.

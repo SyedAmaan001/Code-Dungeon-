@@ -53,13 +53,16 @@ Set every value in the Vercel project's environment settings (Production and Pre
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase › API keys › publishable | no (public by design) | Starts `sb_publishable_` |
 | `SUPABASE_SECRET_KEY` | Supabase › API keys › secret | **yes, server only** | Used only for account deletion (DEC-015). Never use a `NEXT_PUBLIC_` name for it: the app refuses to start. Owner holds it. Rotate it if exposed |
 | `APP_URL` | the Vercel staging URL | no | Must be https (`config:check` enforces this) |
-| `DATABASE_URL` | Supabase › Connect › **shared pooler, transaction mode** (port 6543) | **yes** | Must include `?sslmode=require`. Its password is the database password |
+| `DATABASE_URL` | Supabase › Connect › **shared pooler, transaction mode** (port 6543) | **yes** | Must include `?sslmode=verify-full`: the driver (postgres 3.4.9) encrypts with `require` but does not check the server's certificate. Its password is the database password |
+| `DATABASE_CA_CERT` | Supabase › Database settings › SSL configuration › download certificate | no | The certificate's PEM text, not a path. Supabase signs its database certificates with its own authority, so `verify-full` is expected to fail without it. Confirm on the real project |
 | `DATABASE_PREPARE` | `false` | no | Required behind the transaction pooler, which doesn't support prepared statements |
 | `DATABASE_POOL_MAX` | `1` | no | One connection per serverless instance (Supabase's guidance for serverless) |
 | `CONTENT_RELEASE` | `development` for private staging; `public` for any public release | no | 0 of 25 levels are human-reviewed (DEC-011), so `public` would serve no levels yet |
+| `SITE_PUBLIC` | empty on staging; `true` only on the public site | no | Anything else makes `robots.txt` turn search engines away |
+| `WORLD_CLIENT` | empty; `on` once a Unity build is in `public/unity/world` | no | Offers the optional 3D world at `/play/world` |
 | `DEV_AUTH_SECRET` | **not set** | — | The development sign-in is refused in production builds |
 
-Before every deployment, run `npm run config:check` with the deployment's variables. It reports problems by name only, never values, and exits 1 on any error.
+Before every deployment, run `npm run config:check` with the deployment's variables. It reports problems by name only, never values, and exits 1 on any error. The server runs the same check when it starts (`src/instrumentation.ts`) and refuses to start on an error, unless `APP_URL` is on localhost and it isn't running on Vercel.
 
 ## 4. Database setup
 
@@ -68,8 +71,8 @@ Before every deployment, run `npm run config:check` with the deployment's variab
    - Every query the app runs is inside a transaction (`scoped()` in `src/services/postgres-player-store.ts`). So `SET LOCAL ROLE` and `set_config(..., true)`, which only last for one transaction, behave correctly through that pooler.
    - The DB test suite passes with `DATABASE_PREPARE=false` locally (63/63). That proves the driver setting, not the pooler itself.
 2. **Turn off the Data API first.** The app never uses Supabase's REST or GraphQL data endpoints. In the Supabase dashboard, open Integrations › Data API and turn **Enable Data API** off, before running migrations. Migration 0006 also revokes every privilege the API roles (`anon`, `authenticated`, `service_role`) hold on Code Dungeon objects, and their defaults for future objects. That way the publishable key can never reach our tables or `SECURITY DEFINER` functions even if the Data API is turned back on. Source: https://supabase.com/docs/guides/api/hardening-data-api
-3. **Migrations (0001–0006):**
-   - Run them from the laptop over the **shared pooler in session mode (port 5432)**, as the project's `postgres` user: `DATABASE_URL=<session-pooler URL>?sslmode=require npm run db:migrate`, then `npm run db:status`.
+3. **Migrations (0001–0007):**
+   - Run them from the laptop over the **shared pooler in session mode (port 5432)**, as the project's `postgres` user: `DATABASE_URL=<session-pooler URL>?sslmode=verify-full npm run db:migrate` (with `DATABASE_CA_CERT` set as in §3), then `npm run db:status`.
    - Migrations run once each, in their own transaction, behind an advisory lock. Re-running is a no-op.
 4. **R-44 check: must pass before the app is pointed at the project.** Supabase's `postgres` role is not a superuser. Run these as that role and record the results:
 
@@ -90,15 +93,15 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 | Google Cloud › OAuth consent screen | External. App name "Code Dungeon (staging)". Scopes `openid`, `email` and `profile` only. Support email: the owner's |
 | Google Cloud › Credentials › OAuth client (Web) | **Authorised redirect URI:** `https://<ref>.supabase.co/auth/v1/callback`. Google returns to Supabase, not to the app |
 | Supabase › Auth › Providers › Google | The client ID and client secret from Google. The client secret is a secret; the owner pastes it here only |
-| Supabase › Auth › URL configuration | Site URL = `APP_URL`. Redirect allow-list = `APP_URL/auth/callback` (and `APP_URL/auth/confirm` if a template links there) |
+| Supabase › Auth › URL configuration | Site URL = `APP_URL`. Redirect allow-list = `APP_URL/auth/callback` |
 | Supabase › Auth › Email | Custom SMTP (Resend). The built-in sender allows **2 emails/hour, only to project team members**, and is not for production. Custom SMTP starts at 30/hour in Supabase; raise it on the Rate Limits page if needed |
-| Supabase › Auth › Email templates (magic link) | Either keep the default `{{ .ConfirmationURL }}` (PKCE flow, lands on `/auth/callback`) or link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=magiclink&next=/play`. Both routes exist and are tested against the mock |
+| Supabase › Auth › Email templates (magic link) | Keep the default `{{ .ConfirmationURL }}` (PKCE flow, lands on `/auth/callback`). Don't link to a `token_hash` route: `/auth/confirm` was removed because opening such a link signed any visitor in to the sender's account |
 | Supabase › Auth | Require confirmed email (Code Dungeon already refuses unverified users) |
 
 ## 6. Verification after setup (records go in a new report)
 
 1. Run `npm run config:check` with the deployment variables: no errors.
-2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 15 checks. Against the local production build in Supabase mode it passed 15/15 on 18 October 2026.
+2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 16 checks. Against the local production build in Supabase mode it passed 15/15 on 18 October 2026; the 16th, `GET /api/health` (database reachable and migrated), was added later and has not run against a server yet.
 3. Do the real-provider journeys by hand: the same ones as `e2e/supabase-auth.spec.ts`.
    - Google sign-in and onboarding.
    - An unverified email is refused.
@@ -117,9 +120,9 @@ Before every deployment, run `npm run config:check` with the deployment's variab
   - learning progress, XP ledger and totals
   - submissions (answers and feedback)
   - game state
-  - rate-limit counters (identity buckets hold only a hash)
+  - rate-limit counters (identity and sign-in-link buckets hold only a hash; a hash of an email address can still be matched by someone who guesses the address)
 - **No email address** is stored in Code Dungeon's tables. Supabase Auth keeps the email in its own `auth.users`.
-- **Deletion:** players delete their own accounts in Profile. One transaction removes all game rows and the Supabase user (DEC-015). Rate-limit rows age out within a day.
+- **Deletion:** players delete their own accounts in Profile. One transaction removes all game rows and the Supabase user (DEC-015). An under-13 answer at onboarding also deletes the Supabase user just created; if that fails, the page says so and the log records it without identifying the person. Rate-limit rows age out within a day.
 - **Open before public use:** launch jurisdictions and the age and consent rules (DEC-010, R-49); a privacy notice and terms; and whether the answer-key checklist moves to a private repository (R-53).
 
 ## 8. Rollback and cleanup

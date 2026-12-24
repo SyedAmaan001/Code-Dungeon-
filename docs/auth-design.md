@@ -1,6 +1,6 @@
 # Authentication integration design
 
-- **Status (Phase 5):** IMPLEMENTED, NOT CONNECTED. The owner chose Supabase Auth with Google OAuth and email magic link, verified email required, no passwords (DEC-009). The integration is in `src/auth/`, `src/proxy.ts`, `src/app/actions/auth.ts` and `src/app/auth/{callback,confirm}`; it is unit-tested with stubs but has not run against a real Supabase project, because creating one needs approval (DEC-013, R-47). A development-only sign-in (`AUTH_MODE=dev`, refused in production) is used for local play and browser tests.
+- **Status (Phase 5):** IMPLEMENTED, NOT CONNECTED. The owner chose Supabase Auth with Google OAuth and email magic link, verified email required, no passwords (DEC-009). The integration is in `src/auth/`, `src/proxy.ts`, `src/app/actions/auth.ts` and `src/app/auth/callback`; it is unit-tested with stubs but has not run against a real Supabase project, because creating one needs approval (DEC-013, R-47). A development-only sign-in (`AUTH_MODE=dev`, refused in production) is used for local play and browser tests.
 - **Original status (Phase 4):** design only.
 - **Date:** 15 October 2026
 
@@ -96,3 +96,14 @@ Still to do once a project is approved: Supabase dashboard settings (Site URL, r
 | Secret exposure guard | Sign-in is disabled if any `NEXT_PUBLIC_*` variable name contains SECRET, SERVICE_ROLE, PRIVATE or PASSWORD |
 | URLs | `APP_URL` and the Supabase URL must be https in production, except loopback hosts used for local testing |
 | Tests | `e2e/supabase-auth.spec.ts` against `e2e/mock-supabase/server.ts` (a MOCK; DEC-017): PKCE Google flow, unverified email, magic link with hostile `next`, forged codes, sign-out, deletion |
+
+## 8. Hardening after review (December 2026)
+
+| Item | Implementation |
+|---|---|
+| `/auth/confirm` removed | It signed a visitor in on a plain GET, so a link could put someone in the sender's account (login CSRF). Nothing used it: sign-in links return to `/auth/callback`, where PKCE ties the code to the browser that asked. A link must therefore be opened in that browser |
+| Under-13 answer | Deletes the Supabase user (only if no player exists), ends the session and lands on `/onboarding/unavailable`, which claims nothing was saved only if Supabase confirmed the deletion |
+| Deletion answers | "User not found" counts as deleted; 5-second timeout; a timeout or 5xx is reported as unconfirmed and logs the player id only |
+| Sign-in links | 10 per address per 10 minutes, keyed by a hash. No per-IP limit: no trustworthy address source exists until hosting is set up, and a school can share one address |
+| Sign-out | Clears the session cookies even if Supabase cannot be reached |
+| Failures | Onboarding, profile, deletion and sign-in-link actions answer with a message when the database or network is down; logs hold error codes, not messages |

@@ -164,7 +164,9 @@ a:hover {
 }
 
 :focus-visible {
-  outline: none;
+  /* Forced-colours mode removes box-shadow but draws this outline in a system colour. */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--ring);
   border-radius: var(--radius-s);
 }
@@ -1195,6 +1197,11 @@ a.room:hover .room__seal {
 .lesson p + p {
   margin-top: var(--s-3);
 }
+.prose-list {
+  display: grid;
+  gap: var(--s-1);
+  padding-left: var(--s-5);
+}
 /* Keep lesson prose at a comfortable reading measure when the column is wide. */
 .lesson p,
 .lesson li {
@@ -1391,6 +1398,9 @@ a.room:hover .room__seal {
   gap: var(--s-2);
 }
 .challenge__prompt {
+  /* Prompts may contain code: keep its line breaks and indentation. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: var(--text-l);
   font-weight: 700;
   line-height: 1.4;

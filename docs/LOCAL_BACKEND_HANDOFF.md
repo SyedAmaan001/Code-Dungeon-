@@ -15,7 +15,7 @@
 | 25-level Python Fundamentals pack, validator, 6 deterministic evaluators | Implemented and verified | `content:validate`: 0 errors, 1 warning (AI-only review). `content:verify-python`: 148/148 with CPython 3.13.6 |
 | Learning and game engines (XP, mastery, unlocks, encounters, lives, checkpoints, quests, achievements, items, leaderboard ranking) | Implemented and verified | Vitest: 322 of 322 pass with PostgreSQL after session 3 |
 | PostgreSQL schema (migrations **0001–0006**), RLS, `SET LOCAL ROLE code_dungeon_app`, one-transaction saves, idempotent submissions, concurrency, rollback, cross-player isolation, shared rate limits, account deletion, maintained leaderboard totals | Implemented and verified locally | `tests/db/*` against PostgreSQL 16.15. On a clean disposable database: "5 applied", then "0 applied, 5 already up to date" |
-| Auth: dev sign-in (HMAC cookie), Supabase Auth code (Google OAuth with PKCE, magic link, `/auth/callback`, `/auth/confirm`, `safeNext`, HttpOnly cookies, config guards) | Implemented. Supabase is **integrated against a local mock only** | Unit tests plus the `supabase-mock` Playwright project (§4) |
+| Auth: dev sign-in (HMAC cookie), Supabase Auth code (Google OAuth with PKCE, magic link, `/auth/callback`, `safeNext`, HttpOnly cookies, config guards) | Implemented. Supabase is **integrated against a local mock only** | Unit tests plus the `supabase-mock` Playwright project (§4) |
 | Real Google OAuth, real Supabase email, real Supabase admin deletion, `SET LOCAL ROLE` on hosted Supabase | **Not verified**, blocked on approval (no Supabase project exists, DEC-013, R-44, R-47) | None possible without a project |
 | Game interface (map, rooms, journal, collection, leaderboard, profile, Onyx preview theme) | Implemented. The owner dislikes it and it **will be redesigned separately** | Not modified in either local session, apart from the CSP header and account actions' error messages |
 | Human content review | **0 of 25** levels (DEC-011). `content:release-check` exits 1 by design | Checklist test passes |
@@ -188,12 +188,12 @@ e2e notes, so nobody repeats the investigation:
     - a missing or invalid `SUPABASE_SECRET_KEY`
     - a `NEXT_PUBLIC_` secret
     - a non-https `APP_URL`
-    - `DATABASE_URL` missing, invalid, or remote without `sslmode=require`
+    - `DATABASE_URL` missing, invalid, or remote without `sslmode=verify-full`
     - port 6543 without `DATABASE_PREPARE=false`
     - a bad `CONTENT_RELEASE`
   - Warnings: a pooler with `DATABASE_POOL_MAX` above 2, a leftover `DEV_AUTH_SECRET`, and `CONTENT_RELEASE=development`.
   - `.env*` files load through `@next/env`, imported as the CommonJS default; it is a dependency of `next`.
-- **`npm run smoke -- <url>`** (`src/deploy/smoke.ts`, `scripts/smoke.ts`): GET requests only, no credentials, no writes. Its 15 checks cover:
+- **`npm run smoke -- <url>`** (`src/deploy/smoke.ts`, `scripts/smoke.ts`): GET requests only, no credentials, no writes. Its 16 checks (the 16th is `GET /api/health`) cover:
   - security headers and a per-response nonce
   - the signed-out `/play` redirect and `/sign-in`
   - a forged `/auth/callback` code being refused

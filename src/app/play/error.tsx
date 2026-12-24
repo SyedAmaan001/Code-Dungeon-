@@ -2,12 +2,15 @@
 import Link from "next/link";
 import { Icon } from "@/ui/art/icons";
 
-/** Shown when the game cannot load (e.g. the database is unreachable). Details stay in server logs. */
+/**
+ * Shown when a game page cannot load. Details stay in server logs. Errors in play/layout.tsx
+ * go to src/app/error.tsx instead.
+ */
 export default function PlayError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <div className="frame empty" role="alert" style={{ maxWidth: "36rem", margin: "2rem auto" }}>
@@ -18,7 +21,7 @@ export default function PlayError({
         moment.
       </p>
       <div className="row" style={{ justifyContent: "center" }}>
-        <button type="button" className="btn btn--primary" onClick={reset}>
+        <button type="button" className="btn btn--primary" onClick={() => retry()}>
           Try again
         </button>
         <Link className="btn" href="/">

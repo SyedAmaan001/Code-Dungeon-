@@ -39,7 +39,7 @@ export default defineConfig({
   projects: [
     {
       name: "dev-signin",
-      testMatch: /(game|theme)\.spec\.ts/,
+      testMatch: /(game|theme|world|session-expiry)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${E2E_PORT}` },
     },
     {
@@ -66,6 +66,7 @@ export default defineConfig({
         DATABASE_URL: E2E_DATABASE_URL,
         AUTH_MODE: "dev",
         DEV_AUTH_SECRET: E2E_DEV_SECRET,
+        WORLD_CLIENT: "on",
         CONTENT_RELEASE: "development",
         NEXT_TELEMETRY_DISABLED: "1",
       },
