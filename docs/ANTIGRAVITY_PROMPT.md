@@ -1,5 +1,7 @@
 # Continuation prompt for the Antigravity agent
 
+> **Status (24 December 2026):** still the Phase 7 (hosted staging) prompt, but its folder instructions are out of date. The worktree in §1 no longer exists. Work in the main checkout, `C:\Users\syeda\Desktop\PROJECTS\CODE DUNGEON V1`, which is now on `claude/tender-cerf-ooekni`. Check the "latest known state" against Git.
+
 Paste everything below the line into Antigravity, opened on the folder named in §1.
 
 ---

@@ -1,5 +1,7 @@
 # Code Dungeon — T-04 local Unity project scaffold prompt
 
+> **Status (24 December 2026):** done; kept as history. T-04 was completed on 19 November 2026 (`docs/UNITY_SLICE_REPORT.md`). For the current task use `docs/NEXT_GAMEDEV_SESSION_PROMPT.md`.
+
 **Run this prompt in local Claude Code on the owner's Mac**, with access to the local filesystem and Unity CLI. Do not run it in the GitHub-connected cloud workspace.
 
 DEC-023 was approved on 19 November 2026. T-01 and T-02 are reported complete, and T-03's eight Editor checks were reported passing by the local Mac Claude session. The full evidence and the unsaved-`Untitled` scene qualification are in `docs/MAC_U0_RUNBOOK.md`.

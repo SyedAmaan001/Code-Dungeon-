@@ -1,5 +1,7 @@
 # Code Dungeon — Claude Code Cloud Environment Setup
 
+> **Status (24 December 2026):** written before the app existed. The repository now has a `package.json` and lockfile (Node 22, `npm ci`), and the first task below is finished. Check the credit expiry in the Claude account UI. The network, secrets and cost advice still applies.
+
 This is a practical setup for the **Add cloud environment** form shown in the provided screenshot. The visible $100 is labelled **Cloud session credits**. According to the screenshot, the credit applies automatically to cloud sessions and expires at 1:29 PM GMT+5:30 on November 5; confirm the exact date/year in the Claude account UI. This is a development-session credit, not app-hosting/database credit.
 
 ## Fill in the form

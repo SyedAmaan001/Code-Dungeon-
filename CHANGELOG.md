@@ -1,5 +1,11 @@
 # Changelog
 
+## Agent instructions tuned for Claude Opus 5.6 (2026-12-24)
+
+- `CLAUDE.md`: the fixed list of seven documents to read is now a table of what to read for each kind of task. Added current state, folder map, commands and the branch rule. The 3D rule now allows the approved Unity client (DEC-023). Product, security, spending and approval rules are kept.
+- `AGENTS.md` now points to `CLAUDE.md` instead of copying it.
+- `docs/NEXT_GAMEDEV_SESSION_PROMPT.md` rewritten for T-06. Finished or outdated prompts are marked at the top.
+
 ## Game-dev toolchain and Unity research (2026-11-18, cloud session)
 
 - Research and documentation only. **No application code, migrations, curriculum or game rules changed.**

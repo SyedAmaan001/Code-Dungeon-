@@ -139,7 +139,7 @@ T-04 creates `unity/CodeDungeon/` **inside a local checkout of `claude/tender-ce
 git clone --branch claude/tender-cerf-ooekni https://github.com/SyedAmaan001/Code-Dungeon-.git ~/Projects/Code-Dungeon
 ```
 
-Then follow `docs/NEXT_GAMEDEV_SESSION_PROMPT.md` Step 4 in a **local** Claude Code session opened at that folder.
+Then follow `docs/T04_UNITY_PROJECT_PROMPT.md` in a **local** Claude Code session opened at that folder.
 
 ## 5. Results log (fill in on the Mac)
 
