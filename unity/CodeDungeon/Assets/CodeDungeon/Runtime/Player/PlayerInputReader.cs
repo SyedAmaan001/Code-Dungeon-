@@ -7,7 +7,7 @@ namespace CodeDungeon.Player
     /// <summary>
     /// Reads the "Player" action map from an <see cref="InputActionAsset"/> (keyboard/mouse and
     /// gamepad) and feeds it to the <see cref="ThirdPersonMotor"/>. Uses only the Input System —
-    /// never the legacy <c>UnityEngine.Input</c> class. Look is exposed for the camera rig (T-06).
+    /// never the legacy <c>UnityEngine.Input</c> class. Look is exposed for the camera rig.
     /// </summary>
     [RequireComponent(typeof(ThirdPersonMotor))]
     public class PlayerInputReader : MonoBehaviour
@@ -24,8 +24,11 @@ namespace CodeDungeon.Player
         /// <summary>Current move intent on the XZ plane.</summary>
         public Vector2 Move => _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
 
-        /// <summary>Current look delta (mouse/stick) for the camera rig.</summary>
+        /// <summary>Current look input for the camera rig. See <see cref="LookIsPointerDelta"/> for its meaning.</summary>
         public Vector2 Look => _look != null ? _look.ReadValue<Vector2>() : Vector2.zero;
+
+        /// <summary>True when <see cref="Look"/> is pointer movement since the last frame, false when it is a held stick.</summary>
+        public bool LookIsPointerDelta => _look?.activeControl?.device is Pointer;
 
         /// <summary>True while the sprint control is held.</summary>
         public bool Sprint => _sprint != null && _sprint.IsPressed();

@@ -1,5 +1,9 @@
 # Changelog
 
+## T-06 follow and gate-reveal cameras (2026-12-24)
+
+- The Overgrown Gate grey box has a third-person follow camera that stays out of walls, and a gate-reveal shot that is skipped when reduced motion is set. Unity PlayMode tests: 26/26. The owner's play check is still open.
+
 ## Agent instructions tuned for Claude Opus 5.6 (2026-12-24)
 
 - `CLAUDE.md`: the fixed list of seven documents to read is now a table of what to read for each kind of task. Added current state, folder map, commands and the branch rule. The 3D rule now allows the approved Unity client (DEC-023). Product, security, spending and approval rules are kept.

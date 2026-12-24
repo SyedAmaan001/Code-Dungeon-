@@ -1,6 +1,6 @@
 # Code Dungeon — Unity slice report
 
-- **Scope so far:** T-04 / phase U1 (§1–§4) and T-05, the first half of phase U2 (§5). Later work appends its own sections.
+- **Scope so far:** T-04 / phase U1 (§1–§4) and T-05 and T-06, the movement and camera parts of phase U2 (§5, §6). Later work appends its own sections.
 - **Environment for the T-04 results (§1–§4):** the owner's Mac (Darwin 25.6.0 arm64, macOS 26.6), local Claude Code 2.1.311 session, Node v26.13.0, Unity CLI 1.0.1, Unity Editor 6000.3.28f1 arm64 with Web Build Support. **Nothing here ran in a cloud session or CI.**
 - **Date:** 19 November 2026.
 
@@ -231,4 +231,39 @@ Console notes:
 ### Not verified
 
 - Nobody has played it by hand with a physical keyboard or gamepad. The owner play check belongs to T-06.
+- No WebGL build was made with these changes.
+
+## 6. T-06 cameras — 24 December 2026
+
+**Environment:** the same as §5.
+
+### What was built
+
+- **`FollowCamera`**: Cinemachine 3 orbital follow, 4.5 m behind a pivot at 1.6 m on the player, looking from -20° to 60°. `CinemachineDeoccluder` pulls it in front of anything between it and the player.
+- **`OrbitLookInput`**: mouse and right stick turn the camera. Mouse movement is used per frame and stick position as a turning rate, so neither depends on frame rate.
+- **`GateRevealCamera`**: blends to a fixed shot of the gate, holds for 1.5 s and blends back. Player input is off meanwhile. With reduced motion set it does nothing, because a sweep is motion and a cut is a fast cut.
+- **`CursorLockOnClick`**: clicking the game captures the mouse.
+- **Scene**: the fixed overview camera is replaced, and a plain `GatePlaceholder` stands at the north wall until T-07.
+
+Nothing in the game starts the reveal yet; T-07's gate will call `GateRevealCamera.Play()`. Until then, use **Play reveal (Play mode)** in the component's menu on the `GateReveal` object.
+
+### Test results
+
+| Suite | Result |
+|---|---|
+| EditMode | **1/1 passed** |
+| PlayMode | **26/26 passed** (12 new in `CameraRigTests`) |
+| Console errors after the runs | 0 |
+
+The wall test sprints along all four walls, the corners, gate, ramp and step while the camera spins through its whole range, at 20, 60 and 240 fps. Each frame it checks that the camera and the four corners of its near plane (at 21:9) are not in or behind a surface. Two controls show the check can fail: the route clips with the deoccluder off, and with avoidance settings close to Cinemachine's defaults (164 of 596 frames at 20 fps).
+
+### Settings that must stay together
+
+`CameraRadius` (0.2) plus `MinimumDistanceFromTarget` (0.01) must stay below the player's 0.3 m radius, and `DampingWhenOccluded` must stay 0. Otherwise the camera enters walls the player leans on, or passes through them for a few frames.
+
+### Not verified
+
+- Nobody has played it by hand. Feel, speeds and mouse capture need the owner's check.
+- When the player's back is against a wall, the camera ends up about 0.2 m from the pivot, inside the capsule. Whether to fade the character there is a look decision.
+- The reveal blend moves in a straight line. It was tested only from the spawn point; new buildings near the gate need the same check.
 - No WebGL build was made with these changes.

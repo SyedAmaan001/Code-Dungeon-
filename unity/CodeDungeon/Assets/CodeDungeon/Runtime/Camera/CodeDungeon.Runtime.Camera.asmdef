@@ -1,7 +1,10 @@
 {
     "name": "CodeDungeon.Runtime.Camera",
     "rootNamespace": "CodeDungeon.Camera",
-    "references": [],
+    "references": [
+        "CodeDungeon.Runtime.Player",
+        "Unity.Cinemachine"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
