@@ -2,6 +2,7 @@
     "name": "CodeDungeon.Runtime.Presentation",
     "rootNamespace": "CodeDungeon.Presentation",
     "references": [
+        "CodeDungeon.Runtime.Bridge",
         "CodeDungeon.Runtime.Camera",
         "CodeDungeon.Runtime.Interaction"
     ],

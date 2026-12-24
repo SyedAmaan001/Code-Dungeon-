@@ -464,6 +464,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 246868410}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &259874833
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 259874835}
+  - component: {fileID: 259874834}
+  m_Layer: 0
+  m_Name: WorldBridge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &259874834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 259874833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f0e606e5ec5b1c408cbae621cb8489d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CodeDungeon.Runtime.Bridge::CodeDungeon.Bridge.WorldBridge
+--- !u!4 &259874835
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 259874833}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &318182189
 GameObject:
   m_ObjectHideFlags: 0
@@ -2291,7 +2335,7 @@ MonoBehaviour:
     m_Value: 10
   OutputChannel: 1
   StandbyUpdate: 2
-  m_StreamingVersion: 0
+  m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
     TrackingTarget: {fileID: 13166149}
@@ -2325,8 +2369,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1261261980}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: 0.1521234, y: 0, z: 0, w: 0.98836154}
+  m_LocalPosition: {x: 0, y: 3.0531764, z: -10.291726}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2484,8 +2528,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1455151282}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.34202015, y: 0, z: 0, w: 0.9396927}
-  m_LocalPosition: {x: 0, y: 16, z: -20}
+  m_LocalRotation: {x: 0.1521234, y: 0, z: 0, w: 0.98836154}
+  m_LocalPosition: {x: 0, y: 3.0531764, z: -10.291726}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2531,10 +2575,10 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.1
-  far clip plane: 1000
+  far clip plane: 5000
   field of view: 60
   orthographic: 0
-  orthographic size: 5
+  orthographic size: 10
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -3287,7 +3331,7 @@ MonoBehaviour:
     m_Value: 0
   OutputChannel: 1
   StandbyUpdate: 2
-  m_StreamingVersion: 0
+  m_StreamingVersion: 20241001
   m_LegacyPriority: 0
   Target:
     TrackingTarget: {fileID: 0}
@@ -3453,10 +3497,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2100000, guid: 32585402fa5209649b14409dc32cbc2f, type: 2}
     - target: {fileID: 2470336397910970604, guid: 557c5c09f7cc13142a0cf7b104dfb61f, type: 3}
-      propertyPath: state
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2470336397910970604, guid: 557c5c09f7cc13142a0cf7b104dfb61f, type: 3}
       propertyPath: reveal
       value: 
       objectReference: {fileID: 1424199589}
@@ -3507,8 +3547,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4334289423790024862, guid: 557c5c09f7cc13142a0cf7b104dfb61f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8386114362669005316}
   m_SourcePrefab: {fileID: 100100000, guid: 557c5c09f7cc13142a0cf7b104dfb61f, type: 3}
+--- !u!1 &8386114362669005315 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4334289423790024862, guid: 557c5c09f7cc13142a0cf7b104dfb61f, type: 3}
+  m_PrefabInstance: {fileID: 8386114362669005314}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8386114362669005316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8386114362669005315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a495bb9db0c8f6c49ad6c5ddcfbc6621, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CodeDungeon.Runtime.Presentation::CodeDungeon.Presentation.LevelGate
+  bridge: {fileID: 259874834}
+  reveal: {fileID: 1424199589}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3523,3 +3585,4 @@ SceneRoots:
   - {fileID: 8386114362669005314}
   - {fileID: 736247171}
   - {fileID: 1492638210}
+  - {fileID: 259874835}

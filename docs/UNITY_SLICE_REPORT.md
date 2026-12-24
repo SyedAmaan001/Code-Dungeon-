@@ -298,3 +298,49 @@ The wall test sprints along all four walls, the corners, gate, ramp and step whi
 - The prompt uses Unity's built-in font and plain panels until T-12.
 - Screen readers can't read text drawn by Unity. The shell needs to offer these lines in the DOM (T-10).
 - No WebGL build was made.
+
+## 8. Bridge, world page and first browser build (25 December 2026)
+
+**Environment:** the same as §5, plus Playwright's Chromium.
+
+### What was built
+
+- **Bridge v0 (T-08, T-09):** `WorldBridge`, `WorldSnapshot` and `WebBridge.jslib` in Unity; `src/world/snapshot.ts` and `src/world/bridge.ts` on the page. Unity gets level ids, numbers, zone keys and statuses only. Unknown fields and other bridge versions are refused.
+- **`LevelGate`** connects the gate to the player's current level. The scene's gate now starts `Sealed` until the page sends a snapshot.
+- **`/play/world` (T-10):** off unless `WORLD_CLIENT=on`. It uses Unity's own loader, not react-unity-webgl. It has a loading screen, a link to the 2D map and a CSP that allows WebAssembly on this route only.
+- **Fault fixed:** the build would have opened on an empty Boot scene. `BootLoader` now loads Overgrown Gate.
+
+### Browser build
+
+| File | Bytes | T-04 empty project |
+|---|---|---|
+| `world.wasm.br` | 9,571,083 | 9,575,054 |
+| `world.data.br` | 4,848,627 | 4,600,784 |
+| `world.framework.js.br` | 76,809 | 76,535 |
+| `world.loader.js` | 26,983 | 26,983 |
+| **Total** | **14,523,502** | 14,279,356 |
+
+The budget is 30 MB. The build took about 13 minutes. An earlier attempt hit its 45-minute limit while the laptop was busy.
+
+### Measured in Chromium, 1280 × 720, on the Intel UHD graphics
+
+| Measure | Result |
+|---|---|
+| Unity ready / world ready | 2.1 s / 4.3 s, served from the same laptop, so download time is not included |
+| Standing still, 8 s | 144 fps (the screen's limit); 99% of frames within 7.2 ms |
+| Walking to the gate, 8 s | 143 fps; one frame of 56 ms |
+| Unity memory | 96 MB |
+| Policy | Ran with a nonce, `strict-dynamic` and `'wasm-unsafe-eval'` policy and no violations |
+| Behaviour | `WorldReady`, snapshot, "E: Open the gate", `RequestEnterLevel` with the right id, Tab leaves the canvas, `Quit()` works |
+
+Three Unity shaders log "not supported on this GPU" (`CoreCopy`, `StencilDitherMaskSeed`, `HDRDebugView`). The scene draws correctly.
+
+### Tests
+
+EditMode 10/10, PlayMode 43/43. Vitest covers the page side.
+
+### Not verified
+
+- The real build inside the real `/play/world` page: it needs a signed-in player and PostgreSQL, which this laptop doesn't have. The measurements used a small test page.
+- `e2e/world.spec.ts` has not run (T-11).
+- Slower laptops, phones, Safari, Firefox, real download times, and any scene with art.

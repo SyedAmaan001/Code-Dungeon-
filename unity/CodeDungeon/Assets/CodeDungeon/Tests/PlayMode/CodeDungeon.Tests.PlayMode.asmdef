@@ -2,6 +2,7 @@
     "name": "CodeDungeon.Tests.PlayMode",
     "rootNamespace": "CodeDungeon.Tests.PlayMode",
     "references": [
+        "CodeDungeon.Runtime.Bridge",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "CodeDungeon.Runtime.Player",
