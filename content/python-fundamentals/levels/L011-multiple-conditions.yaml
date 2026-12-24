@@ -23,7 +23,7 @@ lesson:
     - `a or b` is True when at least one is True
     - `not a` flips True to False and False to True
 
-    `not` is applied first, then `and`, then `or`. Use parentheses when a condition gets long.
+    Comparisons are worked out first, then `not`, then `and`, then `or`. Use parentheses when a condition gets long.
 
     Python also lets you chain comparisons: `13 <= age <= 19` means "age is between 13 and 19 inclusive".
 
@@ -81,9 +81,9 @@ challenges:
       - "Now combine: True and True, then False or False."
     explanation: a and not b is True and True, which is True. not a or b is False or False, which is False.
   - id: py.L011.c2
-    version: 1
+    version: 2
     difficulty: 2
-    prompt: A player holding an axe should see Something else, but the program prints Blade or bow. Find the line and the fix.
+    prompt: This program should print Blade or bow for a sword or a bow, and Something else for any other weapon. With an axe it wrongly prints Blade or bow. Find the line and the fix that works for every weapon.
     type: find_fix_bug
     code: |-
       weapon = "axe"
@@ -156,7 +156,7 @@ sources:
     topic: Boolean Operations — and, or, not
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

@@ -28,6 +28,8 @@ lesson:
 
     `len(inventory)` gives the number of items, and `for item in inventory:` visits each one. For lists of numbers, `sum()`, `min()` and `max()` save you writing the loop yourself.
 
+    Writing `b = a` does not copy a list: both names refer to the same list, so `a.append(1)` shows up in b too. Use `b = a.copy()` when you want a separate list.
+
     This checkpoint combines loops, conditions and lists.
   examples:
     - code: |-
@@ -79,6 +81,7 @@ challenges:
       byAnswer:
         "['coin', 'gem']": remove() deletes the first matching item, which is the coin at the start.
         "['gem']": remove() deletes only one matching item.
+        '["gem", "coin"]': You tracked the list correctly. When Python prints a list, it shows text in single quotes.
     hints:
       - Write down the list after each line.
       - After append, the list has three items.
@@ -185,7 +188,7 @@ sources:
     topic: More on Lists
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

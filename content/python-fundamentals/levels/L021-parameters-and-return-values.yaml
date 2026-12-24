@@ -148,10 +148,10 @@ challenges:
       correct: "Correct: return hands the Boolean back to print()."
       incorrect: The function needs to give its result to the caller.
       byAnswer:
-        print: print would show True inside the function, but the call would still return None, so the program would also print None.
+        print: print is a function, so print weight > 20 is a SyntaxError. Even print(weight > 20) would only show the value; it would not give it back to the caller.
     hints:
       - The last line prints whatever the function gives back.
-      - Showing a value and giving it back are different keywords.
+      - Showing a value and giving it back are different jobs.
       - Use the keyword that ends the function and sends a value to the caller.
     explanation: return weight > 20 sends True back, which print() then displays.
   - id: py.L021.c4
@@ -187,7 +187,7 @@ sources:
     topic: Defining Functions; Default Argument Values
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

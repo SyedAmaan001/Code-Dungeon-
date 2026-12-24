@@ -76,7 +76,7 @@ challenges:
       - Repeat the word three times, then attach the last piece of text.
     explanation: '"Ha" * 3 is "HaHaHa", and adding "!" gives "HaHaHa!".'
   - id: py.L005.c2
-    version: 1
+    version: 2
     difficulty: 1
     prompt: "Fill in the blank so the program prints: Gold: 50"
     type: fill_blank
@@ -91,6 +91,8 @@ challenges:
         b1:
           - f
           - F
+          - fr
+          - rf
     check:
       expectedOutput: "Gold: 50"
     feedback:
@@ -101,7 +103,7 @@ challenges:
     hints:
       - Something must go directly before the opening quote.
       - This kind of string replaces names in curly braces with their values.
-      - It is a single letter, the first letter of the word formatted.
+      - The lesson calls this kind of string by a name that includes its prefix.
     explanation: An f-string (f"...") replaces {gold} with the value of gold.
   - id: py.L005.c3
     version: 1
@@ -126,6 +128,8 @@ challenges:
     feedback:
       correct: "Correct: four characters, and upper() leaves the ! unchanged."
       incorrect: Count every character, and remember what upper() does to symbols.
+      byAnswer:
+        'n=4;shout="RUN!"': "The value is right, but leave out the quotation marks: they are not part of the text."
     hints:
       - len() counts every character, including punctuation.
       - upper() changes letters only.
@@ -168,7 +172,7 @@ sources:
     topic: String Methods
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

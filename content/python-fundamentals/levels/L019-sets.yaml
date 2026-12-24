@@ -17,7 +17,7 @@ lesson:
     - Test membership with in.
     - Combine sets with union (|), intersection (&) and difference (-).
   explanation: |-
-    A set is an unordered collection with no duplicates: `{"hall", "gate", "hall"}` contains just two items. Adding a value that is already there changes nothing. `set(some_list)` is a quick way to remove duplicates.
+    A set is an unordered collection with no duplicates: `{"hall", "gate", "hall"}` contains just two items. `visited.add("vault")` adds an item to a set called visited; adding a value that is already there changes nothing. `set(some_list)` is a quick way to remove duplicates.
 
     Sets are very fast at answering "is this in here?" with `in`.
 
@@ -80,6 +80,7 @@ challenges:
       incorrect: Adding an existing item changes nothing.
       byAnswer:
         "4\n['blue', 'green', 'red', 'red']": Sets never contain duplicates; adding red again has no effect.
+        "3\n[\"blue\", \"green\", \"red\"]": You worked out the set correctly. When Python prints a list, it shows text in single quotes.
     hints:
       - Is "red" already in the set before line 2?
       - Only the new colour actually adds an item.
@@ -143,7 +144,7 @@ challenges:
         d: Sets do not support +; it raises a TypeError.
     hints:
       - The answer is called the intersection.
-      - '| means "or" and & means "and".'
+      - One symbol keeps everything, one keeps only what is shared, and one removes.
       - You want items in a and in b.
     explanation: "a & b is the intersection: the items both sets share."
 sources:
@@ -153,7 +154,7 @@ sources:
     topic: Set Types — set, frozenset
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

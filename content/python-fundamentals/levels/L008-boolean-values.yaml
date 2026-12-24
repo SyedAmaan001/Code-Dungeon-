@@ -21,7 +21,7 @@ lesson:
 
     Booleans answer yes/no questions. One question you can already ask is whether some text appears inside other text: `"key" in "monkey"` is True. In the next level you will meet comparisons, which also produce Booleans.
 
-    `bool(value)` tells you whether Python treats a value as true or false. Zero, the empty string `""` and a few other "empty" values count as false; almost everything else counts as true. Careful: the string `"False"` is not empty, so it counts as true, and so does a string containing just a space.
+    `bool(value)` tells you whether Python treats a value as true or false. Zero, the empty string `""` and a few other "empty" values count as false; almost everything else counts as true. Careful: the string `"False"` is not empty, so it counts as true, and so does a string containing just a space. Programmers call these two groups of values "falsy" and "truthy".
   examples:
     - code: |-
         has_key = True
@@ -144,7 +144,7 @@ sources:
     topic: Truth Value Testing; Boolean Type
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

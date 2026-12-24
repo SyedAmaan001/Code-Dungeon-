@@ -96,6 +96,7 @@ challenges:
       incorrect: Unpack first, then evaluate each value print() receives.
       byAnswer:
         "8": print() receives two values here, separated by a comma.
+        8, 2: The values are right, but print() puts a space between them, not a comma.
     hints:
       - w and h are taken from the tuple in order.
       - print() receives two values and separates them with a space.
@@ -135,7 +136,7 @@ sources:
     topic: Tuples and Sequences
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

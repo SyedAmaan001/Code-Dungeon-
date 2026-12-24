@@ -23,7 +23,7 @@ lesson:
 
     Asking for a key that is not there, such as `player["mana"]`, raises KeyError. When a key might be missing, use `player.get("mana", 0)`, which returns the default (here 0) instead of failing. Check whether a key exists with `"mana" in player`.
 
-    `for key, value in player.items():` visits every pair. Dictionaries remember the order in which keys were added.
+    `for key, value in player.items():` visits every pair, and `player.values()` gives just the values. Dictionaries remember the order in which keys were added.
   examples:
     - code: |-
         player = {"name": "Ari", "level": 3}
@@ -80,9 +80,9 @@ challenges:
       - len() of a dictionary counts its keys.
     explanation: stock["arrow"] becomes 20 - 5 = 15. The dictionary still has 2 keys.
   - id: py.L018.c2
-    version: 1
+    version: 2
     difficulty: 1
-    prompt: Fill in the method so a missing item gives 0 instead of an error.
+    prompt: Fill in the method that looks up a key without ever changing the dictionary, and gives 0 instead of an error when the item is missing.
     type: fill_blank
     template: |-
       bag = {"gem": 2}
@@ -101,10 +101,12 @@ challenges:
       incorrect: Which dictionary method takes a key and a default?
       byAnswer:
         items: items() returns all pairs and takes no arguments.
+        pop: pop() would print 0 here, but it removes the key when it exists. Use the method that only looks.
+        setdefault: setdefault() would print 0 here, but it also adds the missing key. Use the method that only looks.
     hints:
       - Square brackets would raise KeyError for "key".
       - There is a method that takes a key and a fallback value.
-      - Its name is a three-letter verb meaning fetch.
+      - Look at how the lesson handled player and "mana".
     explanation: bag.get("key", 0) returns 0 because "key" is not in the dictionary.
   - id: py.L018.c3
     version: 1
@@ -135,7 +137,7 @@ challenges:
     hints:
       - Is "c" a key in d?
       - Reading a missing key with [] is an error.
-      - The error's name contains the word Key.
+      - Compare square brackets with get() in the lesson.
     explanation: Reading a missing key with square brackets raises KeyError.
 sources:
   - source: py-tutorial-ds
@@ -144,7 +146,7 @@ sources:
     topic: Mapping Types — dict
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

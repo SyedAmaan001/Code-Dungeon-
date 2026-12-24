@@ -22,6 +22,8 @@ lesson:
 
     If a function assigns to a name, Python treats that name as local throughout the function. So `counter = counter + 1` inside a function fails with UnboundLocalError: the local counter is being read before it has a value. The clean fix is to pass the value in as a parameter and return the new value.
 
+    Changing an item inside a list or dictionary is different. `inventory["gem"] = 3` does not assign to the name inventory; it changes the dictionary that name refers to, so the change is still there after the function ends.
+
     When something goes wrong, the last line of the error message names the error type and gives a short reason. Common ones:
 
     - `NameError`: a name is not defined (often a typo or a call before the def)
@@ -89,6 +91,7 @@ challenges:
       incorrect: Which level does the function change?
       byAnswer:
         2 2: The function changes its own local level, not the global one.
+        1, 2: The values are right, but print() puts a space between them, not a comma.
     hints:
       - The parameter level is local to the function.
       - Changing a local variable does not change the global one with the same name.
@@ -134,7 +137,8 @@ challenges:
       incorrect: Why does Python think score is local inside the function?
       byAnswer:
         fix:f3: Without line 1 there is no score at all, so the program still fails.
-        line:6: The call is fine; the error is raised inside the function.
+        line:6: The error is raised inside the function. The call only needs to change once the function gives a value back.
+        line:1: "Line 1 is needed: without it there is no score at all."
     hints:
       - The error is an UnboundLocalError.
       - Assigning to score inside the function makes score local there.
@@ -200,7 +204,7 @@ challenges:
     hints:
       - Does int() accept strings at all?
       - The type is fine; the contents are not digits.
-      - The error type is named after the word value.
+      - Compare the lesson's descriptions of the wrong type and the wrong value.
     explanation: int() accepts strings, but "seven" is not a valid number, so it raises ValueError.
 sources:
   - source: py-reference-execution
@@ -211,7 +215,7 @@ sources:
     topic: Concrete exceptions
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

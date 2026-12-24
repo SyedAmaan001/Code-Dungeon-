@@ -191,7 +191,7 @@ print((1 + 2) {{blank:op}} 3)
 ### Level 3 — Variables and Assignment
 
 - Id `py.L003` · zone Adventurer's Camp · standard · file `content/python-fundamentals/levels/L003-variables-and-assignment.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 2 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L003`
 
@@ -280,7 +280,7 @@ print(total)
 ### Level 4 — Basic Data Types
 
 - Id `py.L004` · zone Adventurer's Camp · standard · file `content/python-fundamentals/levels/L004-basic-data-types.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L004`
 
@@ -371,7 +371,7 @@ print(int(7.9))
 ### Level 5 — Strings
 
 - Id `py.L005` · zone Adventurer's Camp · checkpoint · file `content/python-fundamentals/levels/L005-strings.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L005`
 
@@ -422,9 +422,9 @@ gold = 50
 print({{blank:b1}}"Gold: {gold}")
 ```
 
-- Blank `b1` accepts: `f`, `F`
+- Blank `b1` accepts: `f`, `F`, `fr`, `rf`
 
-- Hints: (1) Something must go directly before the opening quote. (2) This kind of string replaces names in curly braces with their values. (3) It is a single letter, the first letter of the word formatted.
+- Hints: (1) Something must go directly before the opening quote. (2) This kind of string replaces names in curly braces with their values. (3) The lesson calls this kind of string by a name that includes its prefix.
 - Explanation shown after a correct answer: An f-string (f"...") replaces {gold} with the value of gold.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -482,7 +482,7 @@ shout = msg.upper()
 ### Level 6 — Numbers and Arithmetic
 
 - Id `py.L006` · zone Branching Caverns · standard · file `content/python-fundamentals/levels/L006-numbers-and-arithmetic.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L006`
 
@@ -536,7 +536,7 @@ print(hours)
 
 - Blank `op` accepts: `//`
 
-- Hints: (1) The answer should be a whole number of hours. (2) One operator divides and throws away the fractional part. (3) It looks like the division operator, written twice.
+- Hints: (1) The answer should be a whole number of hours. (2) One operator divides and throws away the fractional part. (3) The lesson calls it floor division.
 - Explanation shown after a correct answer: 135 // 60 is 2: there are two whole hours in 135 minutes.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -552,8 +552,8 @@ print(hours)
 - Correct option: c) 16
 - Other options: a) 6; b) 8; d) 24
 
-- Hints: (1) ** is not multiplication. (2) a ** b multiplies a by itself b times. (3) Multiply 2 by itself, using four 2s in total.
-- Explanation shown after a correct answer: 2 ** 4 means 2 multiplied by itself four times: 16.
+- Hints: (1) ** is not the same as *. (2) a ** b multiplies together b copies of a. (3) Multiply 2 by itself, using four 2s in total.
+- Explanation shown after a correct answer: 2 ** 4 means four 2s multiplied together: 2 * 2 * 2 * 2 = 16.
 
 - [ ] The answer key is correct for Python 3.10+.
 - [ ] Every reasonable correct answer is accepted (formatting, spacing, equivalent forms); nothing wrong is accepted.
@@ -570,7 +570,7 @@ print(hours)
 ### Level 7 — Input and Output
 
 - Id `py.L007` · zone Branching Caverns · standard · file `content/python-fundamentals/levels/L007-input-and-output.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 4 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L007`
 
@@ -612,7 +612,7 @@ print(arrows + arrows)
 
 #### Challenge 2 — `py.L007.c2` (find fix bug, exercise, difficulty 2)
 
-**Prompt:** The user types 15. The program should print 16 but crashes. Find the line and the fix.
+**Prompt:** The user types 15. The program should print 16 but crashes. Which line crashes, and which fix works?
 
 - Program:
 
@@ -641,7 +641,7 @@ print(next_year)
 - Correct option: b) str
 - Other options: a) int; c) float; d) It depends on what the user types
 
-- Hints: (1) Think about the earlier example where 4 * 2 printed 44. (2) Python does not guess what the user meant. (3) It returns the text type, whatever the user types.
+- Hints: (1) Think about the earlier example where the typed text "4" was multiplied by 2 and printed 44. (2) Python does not guess what the user meant. (3) It returns the text type, whatever the user types.
 - Explanation shown after a correct answer: input() returns a str. Convert it with int() or float() when you need a number.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -659,7 +659,7 @@ print(next_year)
 ### Level 8 — Boolean Values
 
 - Id `py.L008` · zone Branching Caverns · standard · file `content/python-fundamentals/levels/L008-boolean-values.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L008`
 
@@ -748,7 +748,7 @@ print(is_open)
 ### Level 9 — Comparisons
 
 - Id `py.L009` · zone Branching Caverns · standard · file `content/python-fundamentals/levels/L009-comparisons.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L009`
 
@@ -804,7 +804,7 @@ print(gold = 30)
 - Bug on line 2; correct fix: Use == instead of = on line 2
 - Other fixes offered: Put quotes around 30 on line 2; Change line 1 to gold == 30
 
-- Hints: (1) One line tries to store a value inside print(). (2) Assignment and comparison use different symbols. (3) Use the comparison operator on line 2.
+- Hints: (1) One line tries to store a value inside print(). (2) Assignment and comparison use different symbols. (3) Which line should ask a question instead of storing a value?
 - Explanation shown after a correct answer: Inside print(), gold = 30 is read as an unknown option called gold, causing a TypeError. gold == 30 compares and gives True.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -820,7 +820,7 @@ print(gold = 30)
 - Correct option: b) False
 - Other options: a) True; c) It raises an error; d) "3"
 
-- Hints: (1) What type is each side? (2) Python does not convert text to numbers when comparing. (3) Values of different types are not equal.
+- Hints: (1) What type is each side? (2) Python does not convert text to numbers when comparing. (3) One side is a number and the other is text. Can a number and a piece of text ever be equal?
 - Explanation shown after a correct answer: == compares the values without converting types, so the number 3 is not equal to the text "3".
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -838,7 +838,7 @@ print(gold = 30)
 ### Level 10 — Conditional Statements
 
 - Id `py.L010` · zone Branching Caverns · major · file `content/python-fundamentals/levels/L010-conditional-statements.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 2 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L010`
 
@@ -957,7 +957,7 @@ print("Boss room unlocked")
 ### Level 11 — Multiple Conditions
 
 - Id `py.L011` · zone Looping Forge · standard · file `content/python-fundamentals/levels/L011-multiple-conditions.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L011`
 
@@ -1002,7 +1002,7 @@ False
 
 #### Challenge 2 — `py.L011.c2` (find fix bug, exercise, difficulty 2)
 
-**Prompt:** A player holding an axe should see Something else, but the program prints Blade or bow. Find the line and the fix.
+**Prompt:** This program should print Blade or bow for a sword or a bow, and Something else for any other weapon. With an axe it wrongly prints Blade or bow. Find the line and the fix that works for every weapon.
 
 - Program:
 
@@ -1051,7 +1051,7 @@ else:
 ### Level 12 — While Loops
 
 - Id `py.L012` · zone Looping Forge · standard · file `content/python-fundamentals/levels/L012-while-loops.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 2 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L012`
 
@@ -1141,7 +1141,7 @@ while torches < 5:
 ### Level 13 — For Loops and Ranges
 
 - Id `py.L013` · zone Looping Forge · standard · file `content/python-fundamentals/levels/L013-for-loops-and-ranges.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L013`
 
@@ -1194,7 +1194,7 @@ for n in range(10, 0, {{blank:step}}):
     print(n)
 ```
 
-- Blank `step` accepts: `-2`
+- Blank `step` accepts: `-2`, `- 2`, `(-2)`
 
 - Hints: (1) The numbers are getting smaller. (2) A negative step makes range count down. (3) Each printed number is two less than the one before it.
 - Explanation shown after a correct answer: range(10, 0, -2) starts at 10 and subtracts 2 each time, stopping before 0.
@@ -1320,7 +1320,7 @@ for n in range(1, 8):
 ### Level 15 — Lists
 
 - Id `py.L015` · zone Looping Forge · checkpoint · file `content/python-fundamentals/levels/L015-lists.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L015`
 
@@ -1527,7 +1527,7 @@ print(last)
 ### Level 17 — Tuples
 
 - Id `py.L017` · zone Archive of Structures · standard · file `content/python-fundamentals/levels/L017-tuples.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L017`
 
@@ -1617,7 +1617,7 @@ print(w * h, len(dims))
 ### Level 18 — Dictionaries
 
 - Id `py.L018` · zone Archive of Structures · standard · file `content/python-fundamentals/levels/L018-dictionaries.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L018`
 
@@ -1662,7 +1662,7 @@ print(len(stock))
 
 #### Challenge 2 — `py.L018.c2` (fill blank, exercise, difficulty 1)
 
-**Prompt:** Fill in the method so a missing item gives 0 instead of an error.
+**Prompt:** Fill in the method that looks up a key without ever changing the dictionary, and gives 0 instead of an error when the item is missing.
 
 - Template:
 
@@ -1673,7 +1673,7 @@ print(bag.{{blank:m}}("key", 0))
 
 - Blank `m` accepts: `get`
 
-- Hints: (1) Square brackets would raise KeyError for "key". (2) There is a method that takes a key and a fallback value. (3) Its name is a three-letter verb meaning fetch.
+- Hints: (1) Square brackets would raise KeyError for "key". (2) There is a method that takes a key and a fallback value. (3) Look at how the lesson handled player and "mana".
 - Explanation shown after a correct answer: bag.get("key", 0) returns 0 because "key" is not in the dictionary.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -1689,7 +1689,7 @@ print(bag.{{blank:m}}("key", 0))
 - Correct option: a) Raises a KeyError
 - Other options: b) Returns None; c) Returns 0; d) Adds the key "c"
 
-- Hints: (1) Is "c" a key in d? (2) Reading a missing key with [] is an error. (3) The error's name contains the word Key.
+- Hints: (1) Is "c" a key in d? (2) Reading a missing key with [] is an error. (3) Compare square brackets with get() in the lesson.
 - Explanation shown after a correct answer: Reading a missing key with square brackets raises KeyError.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -1707,7 +1707,7 @@ print(bag.{{blank:m}}("key", 0))
 ### Level 19 — Sets
 
 - Id `py.L019` · zone Archive of Structures · standard · file `content/python-fundamentals/levels/L019-sets.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L019`
 
@@ -1783,7 +1783,7 @@ both = len(a & b)
 - Correct option: a) a & b
 - Other options: b) a | b; c) a - b; d) a + b
 
-- Hints: (1) The answer is called the intersection. (2) | means "or" and & means "and". (3) You want items in a and in b.
+- Hints: (1) The answer is called the intersection. (2) One symbol keeps everything, one keeps only what is shared, and one removes. (3) You want items in a and in b.
 - Explanation shown after a correct answer: a & b is the intersection: the items both sets share.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -1920,7 +1920,7 @@ def show_map():
 ### Level 21 — Parameters and Return Values
 
 - Id `py.L021` · zone Runtime Citadel · standard · file `content/python-fundamentals/levels/L021-parameters-and-return-values.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L021`
 
@@ -2004,7 +2004,7 @@ print(is_heavy(25))
 
 - Blank `b1` accepts: `return`
 
-- Hints: (1) The last line prints whatever the function gives back. (2) Showing a value and giving it back are different keywords. (3) Use the keyword that ends the function and sends a value to the caller.
+- Hints: (1) The last line prints whatever the function gives back. (2) Showing a value and giving it back are different jobs. (3) Use the keyword that ends the function and sends a value to the caller.
 - Explanation shown after a correct answer: return weight > 20 sends True back, which print() then displays.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -2038,7 +2038,7 @@ print(is_heavy(25))
 ### Level 22 — Scope and Common Errors
 
 - Id `py.L022` · zone Runtime Citadel · standard · file `content/python-fundamentals/levels/L022-scope-and-common-errors.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L022`
 
@@ -2135,7 +2135,7 @@ print(score)
 - Correct option: a) ValueError
 - Other options: b) TypeError; c) NameError; d) SyntaxError
 
-- Hints: (1) Does int() accept strings at all? (2) The type is fine; the contents are not digits. (3) The error type is named after the word value.
+- Hints: (1) Does int() accept strings at all? (2) The type is fine; the contents are not digits. (3) Compare the lesson's descriptions of the wrong type and the wrong value.
 - Explanation shown after a correct answer: int() accepts strings, but "seven" is not a valid number, so it raises ValueError.
 
 - [ ] The answer key is correct for Python 3.10+.
@@ -2153,7 +2153,7 @@ print(score)
 ### Level 23 — Working with Modules
 
 - Id `py.L023` · zone Runtime Citadel · standard · file `content/python-fundamentals/levels/L023-working-with-modules.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L023`
 
@@ -2197,7 +2197,7 @@ print(math.sqrt(9) + 1)
 
 #### Challenge 2 — `py.L023.c2` (find fix bug, exercise, difficulty 1)
 
-**Prompt:** This program should print 5.0 but crashes. Find the line and the fix.
+**Prompt:** This program should print 5.0 but crashes. Which line causes the error, and which fix works?
 
 - Program:
 
@@ -2206,7 +2206,7 @@ print(math.sqrt(25))
 import math
 ```
 
-- Bug on line 1; correct fix: Move import math above the line that uses it
+- Bug on line 1; correct fix: Move line 1 below import math
 - Other fixes offered: Change math.sqrt to sqrt; Change import math to from math import sqrt
 
 - Hints: (1) The error is a NameError on line 1. (2) Python runs lines in order. (3) Imports belong at the top of the file.
@@ -2243,7 +2243,7 @@ import math
 ### Level 24 — Exceptions and Defensive Programming
 
 - Id `py.L024` · zone Runtime Citadel · standard · file `content/python-fundamentals/levels/L024-exceptions-and-defensive-programming.yaml`
-- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-10-15, Python 3.13)
+- Review status: **AI-reviewed only — human review pending** (recorded reviewer: Claude Code (AI agent) with automated content checks, 2026-12-25, Python 3.13)
 - Automated evidence: 3 worked example(s) and every runnable answer key are executed with real CPython by `npm run content:verify-python` in CI; schema, hints and references by `npm run content:validate`.
 - Play it: `/play/level/py.L024`
 
@@ -2292,7 +2292,7 @@ None
 
 #### Challenge 2 — `py.L024.c2` (order lines, exercise, difficulty 2)
 
-**Prompt:** Arrange the lines (indentation is shown) so the program prints Invalid number when converting "ten".
+**Prompt:** Arrange the lines (indentation is shown) so the program tries to convert "ten", prints the value if that works, and prints Invalid number only when the conversion fails.
 
 - 1 accepted order(s). First accepted order:
 

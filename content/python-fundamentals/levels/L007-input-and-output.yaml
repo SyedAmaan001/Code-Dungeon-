@@ -82,9 +82,9 @@ challenges:
       - Treat the typed 3 as text and apply + to two copies of it.
     explanation: input() returns "3"; "3" + "3" is "33". Use int(input()) to get a number.
   - id: py.L007.c2
-    version: 1
+    version: 2
     difficulty: 2
-    prompt: The user types 15. The program should print 16 but crashes. Find the line and the fix.
+    prompt: The user types 15. The program should print 16 but crashes. Which line crashes, and which fix works?
     type: find_fix_bug
     code: |-
       age = input()
@@ -119,6 +119,7 @@ challenges:
         fix:f2: "That runs, but joins text: it prints 151, not 16."
         fix:f3: The crash happens on line 2, before line 3 ever runs.
         line:1: Line 1 runs fine; the problem appears when its result is used.
+        line:3: Line 3 never runs, because the program has already crashed before it gets there.
     hints:
       - The error is a TypeError on the line that adds.
       - age holds text, and Python will not add text and a number.
@@ -148,7 +149,7 @@ challenges:
       byAnswer:
         d: Even when the user types digits, input() returns them as text. You convert them yourself.
     hints:
-      - Think about the earlier example where 4 * 2 printed 44.
+      - Think about the earlier example where the typed text "4" was multiplied by 2 and printed 44.
       - Python does not guess what the user meant.
       - It returns the text type, whatever the user types.
     explanation: input() returns a str. Convert it with int() or float() when you need a number.
@@ -159,7 +160,7 @@ sources:
     topic: Input and Output
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

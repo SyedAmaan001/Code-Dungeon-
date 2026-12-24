@@ -85,7 +85,7 @@ challenges:
       - Add up the numbers from the start value up to, but not including, the stop value.
     explanation: range(1, 5) is 1, 2, 3, 4. Their sum is 10, printed once after the loop.
   - id: py.L013.c2
-    version: 1
+    version: 2
     difficulty: 2
     prompt: Fill in the step so the program prints 10, 8, 6, 4, 2 on separate lines.
     type: fill_blank
@@ -99,6 +99,8 @@ challenges:
       accepted:
         step:
           - "-2"
+          - "- 2"
+          - (-2)
     check:
       expectedOutput: |-
         10
@@ -151,7 +153,7 @@ sources:
     topic: for Statements; The range() Function
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

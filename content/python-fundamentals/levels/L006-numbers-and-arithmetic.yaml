@@ -19,7 +19,7 @@ lesson:
   explanation: |-
     Besides + - * and /, Python has three more arithmetic operators:
 
-    - `//` floor division: divides and drops the fractional part, so `17 // 5` is 3
+    - `//` floor division: divides and rounds down to a whole number, so `17 // 5` is 3
     - `%` remainder (modulo): what is left over, so `17 % 5` is 2
     - `**` power: `2 ** 3` is 8
 
@@ -70,6 +70,7 @@ challenges:
       byAnswer:
         "4.6": // drops the fractional part, and the program prints two values.
         3 4: The first value is the number of full bags, the second the remainder.
+        4, 3: The values are right, but print() puts a space between them, not a comma.
     hints:
       - How many full groups of five fit into 23?
       - Whatever does not fit into a full group is the remainder.
@@ -102,7 +103,7 @@ challenges:
     hints:
       - The answer should be a whole number of hours.
       - One operator divides and throws away the fractional part.
-      - It looks like the division operator, written twice.
+      - The lesson calls it floor division.
     explanation: "135 // 60 is 2: there are two whole hours in 135 minutes."
   - id: py.L006.c3
     version: 1
@@ -129,10 +130,10 @@ challenges:
         a: That would be 2 + 4.
         b: That would be 2 * 4, or 2 ** 3.
     hints:
-      - "** is not multiplication."
-      - a ** b multiplies a by itself b times.
+      - "** is not the same as *."
+      - a ** b multiplies together b copies of a.
       - Multiply 2 by itself, using four 2s in total.
-    explanation: "2 ** 4 means 2 multiplied by itself four times: 16."
+    explanation: "2 ** 4 means four 2s multiplied together: 2 * 2 * 2 * 2 = 16."
 sources:
   - source: py-tutorial
     topic: "Using Python as a Calculator: Numbers"
@@ -140,7 +141,7 @@ sources:
     topic: "Floating-Point Arithmetic: Issues and Limitations"
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

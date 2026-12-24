@@ -31,7 +31,7 @@ lesson:
 
     Catch the specific error you expect. A bare `except:` also hides typos and real bugs, which makes them much harder to find.
 
-    Defensive programming also means checking before acting: `text.isdigit()` tests whether a string contains only digits, and an if can test whether a list is empty before dividing by its length.
+    Defensive programming also means checking before acting: `text.isdigit()` is a quick check that a string contains only digits (it says no to "-5" and "2.5"), and an if can test whether a list is empty before dividing by its length.
   examples:
     - code: |-
         try:
@@ -45,11 +45,11 @@ lesson:
         if text.isdigit():
             print(int(text) * 2)
         else:
-            print("Please enter a whole number")
+            print("Please enter digits only")
       stdin: |
         abc
       caption: The user types abc.
-      expectedOutput: Please enter a whole number
+      expectedOutput: Please enter digits only
     - code: |-
         try:
             print(10 / 0)
@@ -95,9 +95,9 @@ challenges:
       - Print the value each call returns, one per line.
     explanation: 9 / 3 is 3.0. 1 / 0 raises ZeroDivisionError, so the function returns None.
   - id: py.L024.c2
-    version: 1
+    version: 2
     difficulty: 2
-    prompt: Arrange the lines (indentation is shown) so the program prints Invalid number when converting "ten".
+    prompt: Arrange the lines (indentation is shown) so the program tries to convert "ten", prints the value if that works, and prints Invalid number only when the conversion fails.
     type: order_lines
     lines:
       - id: l1
@@ -166,7 +166,7 @@ sources:
     topic: str.isdigit
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.

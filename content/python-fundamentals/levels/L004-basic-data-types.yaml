@@ -25,7 +25,7 @@ lesson:
     - `str` (string): text such as "7" or "gold"
     - `bool`: the two truth values True and False
 
-    `type(value)` tells you a value's type. Types matter: `"5" + 5` is an error, because Python will not guess whether you meant text or arithmetic.
+    `type(value)` tells you a value's type. Types matter: `"5" + 5` is an error, because Python will not guess whether you meant text or arithmetic. With two numbers, + adds; with two strings, + joins them, so `"5" + "5"` is "55".
 
     You can convert between types. `int("42")` turns text into the number 42, `str(42)` turns a number into the text "42", and `float("2.5")` gives 2.5. `int()` on a float does not round; it drops everything after the decimal point, so `int(3.9)` is 3. Converting text that is not a whole number, such as `int("3.5")`, raises a ValueError.
   examples:
@@ -92,7 +92,7 @@ challenges:
       incorrect: Check what each conversion produces before the rest of the line runs.
       byAnswer:
         "16\n8": int() does not round. It drops the decimal part, so 7.9 becomes 7.
-        "88\n7": int("8") is the number 8, so * multiplies instead of repeating text.
+        "88\n7": int("8") is the number 8, so this is ordinary multiplication, 8 * 2.
     hints:
       - Work out each conversion first.
       - int() turns text digits into a number, and turns a float into a whole number.
@@ -134,7 +134,7 @@ sources:
     topic: Numeric Types; Text Sequence Type
 review:
   reviewer: Claude Code (AI agent) with automated content checks
-  date: 2026-10-15
+  date: 2026-12-25
   pythonVersion: "3.13"
   kind: agent
-  notes: Every runnable claim was executed with CPython 3.13.16 by content:verify-python. Awaiting human review.
+  notes: AI accuracy audit fixes applied 2026-12-25. Every runnable claim was executed with CPython 3.13.6 by content:verify-python. Awaiting human review.
