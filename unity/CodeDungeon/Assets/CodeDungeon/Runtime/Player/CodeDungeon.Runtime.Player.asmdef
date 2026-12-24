@@ -1,7 +1,9 @@
 {
     "name": "CodeDungeon.Runtime.Player",
     "rootNamespace": "CodeDungeon.Player",
-    "references": [],
+    "references": [
+        "Unity.InputSystem"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

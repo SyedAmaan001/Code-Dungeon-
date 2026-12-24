@@ -1,7 +1,7 @@
 # Code Dungeon — Unity slice report
 
-- **Scope so far:** T-04 / phase U1 only — the empty, tested Unity project at `unity/CodeDungeon/`. Later phases (U2–U5) append their own sections.
-- **Environment for every result below:** the owner's Mac (Darwin 25.6.0 arm64, macOS 26.6), local Claude Code 2.1.311 session, Node v26.13.0, Unity CLI 1.0.1, Unity Editor 6000.3.28f1 arm64 with Web Build Support. **Nothing here ran in a cloud session or CI.**
+- **Scope so far:** T-04 / phase U1 (§1–§4) and T-05, the first half of phase U2 (§5). Later work appends its own sections.
+- **Environment for the T-04 results (§1–§4):** the owner's Mac (Darwin 25.6.0 arm64, macOS 26.6), local Claude Code 2.1.311 session, Node v26.13.0, Unity CLI 1.0.1, Unity Editor 6000.3.28f1 arm64 with Web Build Support. **Nothing here ran in a cloud session or CI.**
 - **Date:** 19 November 2026.
 
 ## 1. T-04 gate summary
@@ -202,3 +202,33 @@ Console notes:
 - Git LFS is not installed. `.gitattributes` holds patterns only, and no binary art exists.
 - Unity tests run only on the owner's Mac. CI is owner decision O-G4.
 - Disposable `~/UnityScratch/ConnectorTest` is still on disk; the owner may delete it.
+
+## 5. T-05 movement and grey box — 24 December 2026
+
+**Environment:** the owner's Windows laptop (`docs/GAMEDEV_TOOLCHAIN.md` §8), Unity CLI 1.0.1, headless Unity Editor 6000.3.28f1 (`-batchmode`), driven through the Pipeline package.
+
+### What was built
+
+- **`ThirdPersonMotor`**: camera-relative walk (4 m/s), sprint (7 m/s), turning, gravity, 45° slope limit and 0.3 m step on a `CharacterController`.
+- **`PlayerInputReader` + `PlayerControls.inputactions`**: Move, Look, Sprint and Interact for keyboard/mouse and gamepad. Look and Interact are read, but nothing uses them until T-06 and T-07.
+- **`OvergrownGate.unity`**: 30 × 30 m ground, four boundary walls, a 20° ramp, a 0.2 m step, a directional light, a fixed overview camera and a capsule player. Unity primitives only; no art. `Boot.unity` is still empty and does not load this scene.
+
+### Test results
+
+| Suite | Result |
+|---|---|
+| EditMode | **1/1 passed** |
+| PlayMode | **14/14 passed**, two consecutive full runs |
+| Console errors after the runs | 0 |
+
+`ThirdPersonMotorTests` (7) covers walk, sprint, stop, slope climbed and blocked, step and wall on rigs built in code. `OvergrownGateInputTests` (7) loads the real scene and uses simulated keyboard and gamepad input, including walking into all four boundary walls.
+
+### Defects found and fixed
+
+1. **Movement dropped at very high frame rates.** The first PlayMode run failed 3 of 14 (walked 1.30 m instead of 4 m). `CharacterController.minMoveDistance` defaults to 0.001 m. In a one-second probe at 5000 fps the default walked 0.00 m, and 0 walked 4.00 m; both were correct at 60, 240 and 2000 fps. The motor now sets it to 0.
+2. **Player kept walking when input was disabled with a key held.** `PlayerInputReader` now clears the motor's input in `OnDisable`. With the fix removed, its test fails (still moving at 4 m/s).
+
+### Not verified
+
+- Nobody has played it by hand with a physical keyboard or gamepad. The owner play check belongs to T-06.
+- No WebGL build was made with these changes.
