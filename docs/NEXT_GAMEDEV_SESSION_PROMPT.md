@@ -1,29 +1,27 @@
-# Prompt for the next game-development session: T-07
+# Prompt for the next game-development session: T-08 and T-09
 
-Use this in a **local** Claude Code session on a machine with Unity 6000.3.28f1 and an active Unity licence. A cloud session can't run the Editor checks. `CLAUDE.md` loads by itself and its rules apply.
+`CLAUDE.md` loads by itself and its rules apply. T-09 needs a **local** session with Unity 6000.3.28f1. T-08 needs a working npm.
 
 ---
 
-**Goal:** finish phase U2 for the Overgrown Gate slice (T-07 in `docs/GAMEDEV_NEXT_STEPS.md`). The player should be able to examine things in the grey box and activate the gate.
+**Goal:** connect the web app's level status to the Unity gate (T-08 and T-09 in `docs/GAMEDEV_NEXT_STEPS.md`).
 
 **Where things stand**
 
-- Movement (T-05) and cameras (T-06) are built, with 26 PlayMode tests and 1 EditMode test passing. Evidence, known gaps and camera settings that must not change separately: `docs/UNITY_SLICE_REPORT.md` §5 and §6.
-- Check whether the owner has played the grey box. If they have feedback on movement or camera feel, deal with that first.
-- `PlayerInputReader.Interacted` fires on E and the gamepad button, and nothing listens to it yet.
-- `GateRevealCamera.Play()` works, but nothing in the game calls it. It returns false when reduced motion is set, so the gate must still open without it.
-- `GatePlaceholder` in the scene is a stand-in for the gate prefab. `CameraRigTests` finds it by name.
+- Movement, cameras, examine points and the gate are built and tested: `docs/UNITY_SLICE_REPORT.md` §5 to §7.
+- `GateView.SetState` accepts a state, `GateStates.FromLevelStatus` maps a level status to one, and `GateView.EnterRequested` fires when the player wants to enter. Nothing is connected to them yet.
+- `PlayerGameView` in `src/services/game-service.ts` is the server's view of a player. `src/learning/projection.ts` shows the whitelist pattern to follow.
+- On 24 December 2026 npm did not run on the Windows laptop (NVM4306). Check `npm --version` first. If it still fails, ask the owner to reinstall Node 22 through nvm; don't bypass the check.
 
 **What to build**
 
-- An `Interactable` with an "E: Examine" prompt that shows only within range.
-- Three examine points with short, original lore lines.
-- A gate prefab with `Sealed`, `Open` and `Opened` states. Unity shows the state it is given and never decides whether a level is unlocked.
+- `src/world/snapshot.ts`: a `WorldSnapshot` built field by field from `PlayerGameView`.
+- `WorldBridge` in C# with a jslib and the version 0 message schema, and matching Zod schemas in the shell. See `docs/UNITY_WORLD_ARCHITECTURE.md`.
 
-**Out of scope:** the web bridge (T-09), art, any change to the web app or backend, and new packages.
+**Out of scope:** the `/play/world` page (T-10), art and hosting.
 
 **Done when**
 
-- PlayMode tests show the prompt appearing in range and not outside it, and EditMode tests cover the gate states.
-- All existing tests still pass, including the camera wall test with the new objects in the scene, with no console errors.
-- `docs/UNITY_SLICE_REPORT.md` and `docs/GAMEDEV_NEXT_STEPS.md` record the results, and this file is rewritten for the next task.
+- A Vitest test pins the snapshot's exact keys and shows that no answers, hints or explanations are included.
+- Tests on both sides reject unknown fields and versions, and a snapshot changes the gate in a PlayMode test.
+- `npm run check` and all Unity tests pass, and the slice report, backlog and this file are updated.

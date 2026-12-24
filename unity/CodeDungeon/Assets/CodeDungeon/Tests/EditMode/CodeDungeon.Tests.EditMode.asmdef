@@ -3,7 +3,8 @@
     "rootNamespace": "CodeDungeon.Tests.EditMode",
     "references": [
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "CodeDungeon.Runtime.Presentation"
     ],
     "includePlatforms": [
         "Editor"

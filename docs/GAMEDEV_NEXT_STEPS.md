@@ -23,8 +23,8 @@
 | P0 | T-03 | Editor-control verification in disposable `~/UnityScratch/ConnectorTest`; 8 checks reported PASS on Mac (19 Nov 2026), with unsaved `Untitled` scene-path qualification documented in `docs/MAC_U0_RUNBOOK.md` | U0 | T-01, T-02 | 8/8 checks reported PASS; Pipeline 1.0.0 installed; Editor ready; T-04 must verify explicitly opening saved scenes |
 | P0 | T-04 | In a **local Mac checkout** of the branch, create `unity/CodeDungeon/` (URP template, Unity 6.3 LTS), `.gitignore`, `.gitattributes` (LFS patterns), pinned `manifest.json`, asmdefs, test runners (**DONE 2026-11-19** on the owner's Mac; all 10 gates pass, see `docs/UNITY_SLICE_REPORT.md`; awaiting owner inspection before T-05) | U1 | DEC-023, T-03 | Batch-mode compile and EditMode test pass; empty WebGL build loads in Chromium |
 | P0 | T-05 | `ThirdPersonMotor` + `PlayerInputReader` (Input System) + grey-box ground and colliders (**DONE 2026-12-24** on the owner's Windows laptop; PlayMode 14/14, see `docs/UNITY_SLICE_REPORT.md` §5) | U2 | T-04 | PlayMode tests: walk, stop, slope, step, bounds |
-| P0 | T-06 | Cinemachine 3 follow rig with deoccluder; gate-reveal camera (**BUILT 2026-12-24**, PlayMode 26/26, see `docs/UNITY_SLICE_REPORT.md` §6; **owner play check still open**) | U2 | T-05 | Clipping PlayMode test; owner plays the grey box |
-| P1 | T-07 | `Interactable` + prompt; 3 examine points; gate prefab with state machine | U2 | T-05 | PlayMode interaction tests; EditMode gate-state tests |
+| P0 | T-06 | Cinemachine 3 follow rig with deoccluder; gate-reveal camera (**DONE 2026-12-24**, see `docs/UNITY_SLICE_REPORT.md` §6; owner played it: "feels alright") | U2 | T-05 | Clipping PlayMode test; owner plays the grey box |
+| P1 | T-07 | `Interactable` + prompt; 3 examine points; gate prefab with state machine (**DONE 2026-12-24**, PlayMode 36/36, EditMode 10/10, see `docs/UNITY_SLICE_REPORT.md` §7) | U2 | T-05 | PlayMode interaction tests; EditMode gate-state tests |
 | P1 | T-08 | `WorldSnapshot` projection (`src/world/snapshot.ts`) with a whitelist test | U3 | DEC-023 | Vitest: exact key set; no answer or explanation fields |
 | P1 | T-09 | `WorldBridge` C#, jslib, v0 schema; Zod schemas in the shell | U3 | T-07, T-08 | Unit tests on both sides; unknown fields rejected |
 | P1 | T-10 | `/play/world` page with react-unity-webgl (pinned), loading screen, 2D fallback, route-scoped CSP `'wasm-unsafe-eval'` | U3 | T-09 | `npm run check` green; CSP tests for both routes; `npm audit --omit=dev` |
@@ -35,6 +35,17 @@
 | P2 | T-15 | Reverse-engineering report 002 (our WebGL build, IL2CPP metadata if present) | U5 | T-13, T-14 | Report in `docs/reverse-engineering/` |
 | P3 | T-16 | Decide the dialogue tool (Yarn Spinner vs ink) when narrative work starts | later | — | DEC record |
 | P3 | T-17 | Standalone-client API (`/api/world/v1`, bearer tokens) only if a desktop build is approved | later | approval | See `docs/UNITY_WORLD_ARCHITECTURE.md` §5 |
+
+### Shortest route to production (24 December 2026)
+
+Two tracks. The first doesn't wait for the second.
+
+1. **Put the existing 25-level web game on hosted staging** (Phase 7, `docs/ANTIGRAVITY_PROMPT.md`). It already works locally, so this is the quickest real release. It needs the owner to create the Supabase project and connect Vercel.
+2. **Add the Unity world as an optional page.** T-08 to T-11 with grey-box art, then art from CC0 kits (T-12), then hardening (T-13 to T-15). Make a WebGL build before any art, because size and speed on ordinary laptops (R-62) are the biggest unknown.
+
+Blockers: npm doesn't run on the Windows laptop (NVM4306; reinstall Node 22 through nvm), which stops T-08 onwards and `npm run check`. The art kits (reuse audit #25 and #26) need the owner's yes.
+
+Tool verdicts are in `docs/OPEN_SOURCE_REUSE_AUDIT.md`, #25 to #34.
 
 ## 3. Risks (added to `docs/risk-register.md` as R-62 to R-67)
 

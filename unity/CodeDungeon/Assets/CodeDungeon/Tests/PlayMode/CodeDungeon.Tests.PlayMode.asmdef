@@ -6,6 +6,9 @@
         "UnityEditor.TestRunner",
         "CodeDungeon.Runtime.Player",
         "CodeDungeon.Runtime.Camera",
+        "CodeDungeon.Runtime.Interaction",
+        "CodeDungeon.Runtime.Presentation",
+        "UnityEngine.UI",
         "Unity.Cinemachine",
         "Unity.InputSystem",
         "Unity.InputSystem.TestFramework"

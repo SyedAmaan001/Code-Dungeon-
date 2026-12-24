@@ -1,7 +1,10 @@
 {
     "name": "CodeDungeon.Runtime.Interaction",
     "rootNamespace": "CodeDungeon.Interaction",
-    "references": [],
+    "references": [
+        "CodeDungeon.Runtime.Player",
+        "UnityEngine.UI"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

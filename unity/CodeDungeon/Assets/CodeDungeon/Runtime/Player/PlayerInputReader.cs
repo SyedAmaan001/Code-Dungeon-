@@ -16,10 +16,12 @@ namespace CodeDungeon.Player
         [SerializeField] private string actionMapName = "Player";
 
         private ThirdPersonMotor _motor;
+        private InputActionAsset _actions;
         private InputAction _move;
         private InputAction _look;
         private InputAction _sprint;
         private InputAction _interact;
+        private bool _usingGamepad;
 
         /// <summary>Current move intent on the XZ plane.</summary>
         public Vector2 Move => _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
@@ -33,7 +35,12 @@ namespace CodeDungeon.Player
         /// <summary>True while the sprint control is held.</summary>
         public bool Sprint => _sprint != null && _sprint.IsPressed();
 
-        /// <summary>Raised when the Interact control is pressed (wired up in T-07).</summary>
+        /// <summary>Name of the Interact control on the device the player used last, for on-screen prompts.</summary>
+        public string InteractLabel => _interact == null
+            ? ""
+            : _interact.GetBindingDisplayString(InputBinding.MaskByGroup(_usingGamepad ? "Gamepad" : "Keyboard&Mouse"));
+
+        /// <summary>Raised when the Interact control is pressed.</summary>
         public event Action Interacted;
 
         private void Awake()
@@ -45,7 +52,9 @@ namespace CodeDungeon.Player
                 return;
             }
 
-            InputActionMap map = actions.FindActionMap(actionMapName, throwIfNotFound: false);
+            // Own copy: the shared asset keeps its binding state between scene loads.
+            _actions = Instantiate(actions);
+            InputActionMap map = _actions.FindActionMap(actionMapName, throwIfNotFound: false);
             if (map == null)
             {
                 Debug.LogWarning($"{nameof(PlayerInputReader)}: action map '{actionMapName}' not found.", this);
@@ -85,12 +94,28 @@ namespace CodeDungeon.Player
             }
         }
 
+        private void OnDestroy()
+        {
+            if (_actions != null)
+                Destroy(_actions);
+        }
+
         private void Update()
         {
             if (_motor == null)
                 return;
             _motor.SetMoveInput(Move);
             _motor.SetSprint(Sprint);
+            NoteDevice(_move);
+            NoteDevice(_look);
+            NoteDevice(_interact);
+        }
+
+        private void NoteDevice(InputAction action)
+        {
+            InputDevice device = action?.activeControl?.device;
+            if (device != null)
+                _usingGamepad = device is Gamepad;
         }
 
         private void OnInteractPerformed(InputAction.CallbackContext _) => Interacted?.Invoke();

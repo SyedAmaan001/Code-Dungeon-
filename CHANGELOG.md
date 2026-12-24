@@ -1,8 +1,14 @@
 # Changelog
 
+## T-07 interaction and gate (2026-12-24)
+
+- The grey box has three examine points, an on-screen prompt and a gate that is sealed, open or opened. Using the gate only asks to enter a level; the server still decides. Unity tests: PlayMode 36/36, EditMode 10/10.
+- Fixed input that could stop working after a scene was loaded again.
+- Assessed ten asset and tool candidates (`docs/OPEN_SOURCE_REUSE_AUDIT.md` #25 to #34). Nothing was downloaded or installed.
+
 ## T-06 follow and gate-reveal cameras (2026-12-24)
 
-- The Overgrown Gate grey box has a third-person follow camera that stays out of walls, and a gate-reveal shot that is skipped when reduced motion is set. Unity PlayMode tests: 26/26. The owner's play check is still open.
+- The Overgrown Gate grey box has a third-person follow camera that stays out of walls, and a gate-reveal shot that is skipped when reduced motion is set. Unity PlayMode tests: 26/26. The owner has played it and is happy with the feel.
 
 ## Agent instructions tuned for Claude Opus 5.6 (2026-12-24)
 

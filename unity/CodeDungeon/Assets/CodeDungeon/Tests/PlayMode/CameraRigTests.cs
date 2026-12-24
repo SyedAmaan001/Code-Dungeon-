@@ -251,7 +251,7 @@ namespace CodeDungeon.Tests.PlayMode
         private bool SeesGate()
         {
             Vector3 view = _brain.GetComponent<UnityEngine.Camera>()
-                .WorldToViewportPoint(GameObject.Find("GatePlaceholder").transform.position + Vector3.up * 2f);
+                .WorldToViewportPoint(GameObject.Find("Gate").transform.position + Vector3.up * 2f);
             return view.z > 0f && view.x is > 0.25f and < 0.75f && view.y is > 0.25f and < 0.75f;
         }
 

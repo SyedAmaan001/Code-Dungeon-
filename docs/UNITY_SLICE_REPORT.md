@@ -263,7 +263,38 @@ The wall test sprints along all four walls, the corners, gate, ramp and step whi
 
 ### Not verified
 
-- Nobody has played it by hand. Feel, speeds and mouse capture need the owner's check.
+- ~~Nobody has played it by hand.~~ The owner played it on 24 December 2026: "it feels alright".
 - When the player's back is against a wall, the camera ends up about 0.2 m from the pivot, inside the capsule. Whether to fade the character there is a look decision.
 - The reveal blend moves in a straight line. It was tested only from the spawn point; new buildings near the gate need the same check.
 - No WebGL build was made with these changes.
+
+## 7. T-07 interaction and gate — 24 December 2026
+
+**Environment:** the same as §5.
+
+### What was built
+
+- **`Interactable`, `PlayerInteractor`, `InteractionPrompt`**: the nearest object in range shows "E: Examine", or the gamepad button if that was used last. Interact opens a short message; pressing again or walking away closes it.
+- **Three examine points** with original lore lines: an old well, a mile marker and a weathered slab.
+- **`Gate.prefab` with `GateView`**: `Sealed` (shut, dark sigil), `Open` (shut, lit sigil, can be opened) and `Opened` (doors open). The prefab starts `Sealed`. The scene's gate is set to `Open` so the grey box can be played before the bridge exists.
+- **`GateStates.FromLevelStatus`** maps the level status to a state. Anything unknown is `Sealed`.
+- **Opening the gate** plays the reveal, swings the doors and raises `EnterRequested` once. With reduced motion the doors are open at once. `EnterRequested` is only a request: nothing listens yet, and an invisible barrier keeps the player out because only the web page can take them into a level.
+
+### Fault found and fixed
+
+`PlayerInputReader` used the shared input asset directly, and that asset kept stale state between scene loads, so input stopped working in later tests. Each player now uses its own copy.
+
+### Test results
+
+| Suite | Result |
+|---|---|
+| EditMode | **10/10 passed** (9 new) |
+| PlayMode | **36/36 passed** (10 new in `InteractionTests`), including the camera wall test with the new objects |
+| Console | 1 error, from the tooling: a save-scene dialog that a windowless Editor can't show. None from the game |
+
+### Not verified
+
+- Nobody has played T-07 by hand.
+- The prompt uses Unity's built-in font and plain panels until T-12.
+- Screen readers can't read text drawn by Unity. The shell needs to offer these lines in the DOM (T-10).
+- No WebGL build was made.

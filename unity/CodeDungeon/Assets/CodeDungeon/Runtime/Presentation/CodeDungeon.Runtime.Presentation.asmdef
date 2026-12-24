@@ -1,7 +1,10 @@
 {
     "name": "CodeDungeon.Runtime.Presentation",
     "rootNamespace": "CodeDungeon.Presentation",
-    "references": [],
+    "references": [
+        "CodeDungeon.Runtime.Camera",
+        "CodeDungeon.Runtime.Interaction"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
