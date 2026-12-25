@@ -311,7 +311,7 @@ describeDb("PostgreSQL persistence", () => {
 
   it("replays a resent hint like the in-memory store, through both write paths", async () => {
     const memory = new LearningService({ pack: python, store: new InMemoryProgressStore() });
-    const id = await player("Resender");
+    const id = await player("HintResender");
     const { game, learning } = postgresServices(db, python);
     // Concurrent copies of the first request, then replays, an over-claim and the end.
     const ask = (seen: number) => ({ levelId: "py.L001", challengeId: "py.L001.c1", seen });

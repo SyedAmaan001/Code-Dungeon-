@@ -54,8 +54,13 @@ const loading = (page: Page) => page.getByRole("progressbar", { name: "Loading t
 async function openWorld(page: Page) {
   await page.route(LOADER, (r) => r.fulfill({ contentType: "text/javascript", body: STUB }));
   await signIn(page, "worldwalker");
-  if (page.url().endsWith("/onboarding")) await onboard(page, "Worldwalker");
+  // Sign-in passes through /play before a new player is sent on to onboarding, so load /play and
+  // let the redirect settle before deciding.
   await page.goto("/play");
+  if (page.url().endsWith("/onboarding")) {
+    await onboard(page, "Worldwalker");
+    await page.goto("/play");
+  }
   const response = page.waitForResponse((r) => new URL(r.url()).pathname === "/play/world");
   await page.getByRole("link", { name: /Explore in 3D/ }).click();
   const document = await response;
