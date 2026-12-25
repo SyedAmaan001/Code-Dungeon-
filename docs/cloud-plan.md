@@ -3,7 +3,8 @@
 - **Status:** **Option A APPROVED for Mumbai (DEC-022, 18 October 2026).** Nothing has been created by Claude; the owner creates accounts and resources.
 - **Original status:** PROPOSAL. **Nothing in this document has been created.** No account, project, key or paid resource exists. Each resource below needs the owner's explicit approval, and most need the owner to create the account themselves.
 - **Purpose:** this is Phase 7 of `docs/PHASE_6_REPORT.md` §8: a private hosted staging environment. It is the first time real Google sign-in, real Supabase email and real account deletion can be verified (R-47, R-51), and the first check of the database roles on a managed host (R-44).
-- **Pricing date:** 18 October 2026, read from the official pages listed in §9. Prices and limits change, so re-check them on the day you approve.
+- **Setup steps:** §11 (added 25 December 2026) is the order to follow. It proposes starting with Google sign-in only, which needs no domain.
+- **Pricing date:** 25 December 2026 for Supabase, Vercel, Resend and Google (first read 18 October 2026; the figures below had not changed), from the official pages listed in §9. Prices and limits change, so re-check them on the day you approve.
 - **Rules this follows:** `CLAUDE.md` § Security and spending; `docs/EXECUTION.md` (cloud-plan requirement); DEC-009 (Supabase Auth: Google plus magic link); DEC-013 (Supabase and Vercel intended, nothing provisioned); DEC-015 (account deletion needs a server-only key).
 
 ## 1. What would exist
@@ -22,7 +23,7 @@
 | | **A. Free-tier private staging (recommended now)** | **B. Paid tiers (before any public use)** |
 |---|---|---|
 | Supabase | Free: 500 MB database, 50,000 monthly active users, 5 GB egress, 2 active projects. **Paused after 1 week of inactivity. No automatic backups.** | Pro: from **$25/month**, with $10 compute credit covering one Micro instance. Daily backups kept 7 days. Never paused. Spend cap on by default |
-| Vercel | Hobby: **$0**, but **"for personal, non-commercial use"**. 1M function invocations, 100 GB data transfer, 4 h active CPU per month. Can't buy more usage. No password protection for previews | Pro: **$20 per developer seat per month**, including $20 usage credit and 1 TB data transfer. Password protection is $20/project/month extra. Default on-demand budget $200, which can be lowered, with optional auto-pause at 100% |
+| Vercel | Hobby: **$0**, but **"for personal, non-commercial use"**. 1M function invocations, 100 GB data transfer, 4 h active CPU per month. Can't buy more usage. Vercel Authentication can protect every URL, production included, with one shareable link per account for testers. No password protection | Pro: **$20 per developer seat per month**, including $20 usage credit and 1 TB data transfer. Password protection is $20/project/month extra. Default on-demand budget $200, which can be lowered, with optional auto-pause at 100% |
 | Email | Resend Free: 3,000/month, **100/day**, 3 domains | Resend Pro: $20/month for 50,000 emails |
 | Google OAuth | Free. With only `openid email profile` scopes, the 100-test-user cap and unverified-app warning don't apply | Same |
 | **Monthly estimate** | **$0** | **Low: $45** (Supabase Pro plus 1 Vercel seat, Resend Free). **Moderate: $65** (plus Resend Pro). Optional point-in-time recovery adds $100/month per 7 days of retention |
@@ -101,7 +102,7 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 ## 6. Verification after setup (records go in a new report)
 
 1. Run `npm run config:check` with the deployment variables: no errors.
-2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 16 checks. Against the local production build in Supabase mode it passed 15/15 on 18 October 2026; the 16th, `GET /api/health` (database reachable and migrated), was added later and has not run against a server yet.
+2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 16 checks. It can't yet get past Vercel's deployment protection (§11, step 0). Against the local production build in Supabase mode it passed 15/15 on 18 October 2026; the 16th, `GET /api/health` (database reachable and migrated), was added later and has not run against a server yet.
 3. Do the real-provider journeys by hand: the same ones as `e2e/supabase-auth.spec.ts`.
    - Google sign-in and onboarding.
    - An unverified email is refused.
@@ -137,12 +138,14 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 
 Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.md`).
 
-## 9. Sources (read 18 October 2026)
+## 9. Sources (read 18 October 2026; Supabase, Vercel, Resend and Google pages re-read 25 December 2026)
 
 - Supabase pricing: https://supabase.com/pricing
 - Supabase connecting to Postgres (poolers, IPv4, prepared statements, serverless): https://supabase.com/docs/guides/database/connecting-to-postgres
 - Supabase custom SMTP and built-in sender limits: https://supabase.com/docs/guides/auth/auth-smtp
 - Vercel pricing (Hobby terms, Pro, spend management): https://vercel.com/pricing
+- Vercel deployment protection, shareable links and function regions (25 December 2026): https://vercel.com/docs/deployment-protection, https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/sharable-links, https://vercel.com/docs/functions/configuring-functions/region
+- Resend's own-domain requirement (25 December 2026): https://resend.com/docs/knowledge-base/403-error-resend-dev-domain
 - Resend pricing: https://resend.com/pricing
 - Google OAuth testing status, user cap and basic-scope exception: https://support.google.com/cloud/answer/15549945
 
@@ -155,3 +158,42 @@ Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.m
 5. On paid plans, set spending limits: Supabase spend cap on; Vercel budget $10 with pause.
 6. Approve the staging verification run (§6), and say who the testers are (at most a few people while content is unreviewed).
 7. Still pending, separately: human content review (DEC-011) and DEC-014 (leaderboard opt-in).
+
+## 11. Staging setup, step by step (proposed 25 December 2026)
+
+Nothing here has been done. Each step says who does it.
+
+**Proposal: Google sign-in first, email links later.** Resend only emails other people from a domain you own and have verified, so email links for testers cost a domain. Google sign-in needs no domain. Supabase's built-in sender (2 emails an hour, project team members only) is enough for the owner to test one email link. Until custom SMTP exists, tell testers to use Google: the sign-in page still shows the email form, and it won't work for them.
+
+| Stage | Adds | Cost |
+|---|---|---|
+| 1. Private staging, Google only | Supabase Free, Vercel Hobby, Google OAuth client | $0 |
+| 2. Email links for testers | A domain, Resend Free, custom SMTP | The domain's yearly price (not quoted here; check the registrar). Resend $0 |
+| 3. Before real learners | Supabase Pro ($25/month), Vercel Pro ($20/month) | $45/month before tax, plus the domain |
+
+### Steps for stage 1
+
+| # | Who | Step |
+|---|---|---|
+| 0 | Claude, in the repository | Add `vercel.json` with `"regions": ["bom1"]`: Vercel's default is Washington, D.C., far from a Mumbai database. Let `npm run smoke` send Vercel's `x-vercel-protection-bypass` header from an environment variable, so it can check a protected site |
+| 1 | Owner | Supabase: create `code-dungeon-staging` in Mumbai (`ap-south-1`). Free allows 2 active projects. Turn the Data API off and SSL enforcement on. Download the database certificate |
+| 2 | Owner runs, Claude guides | Put the session-pooler URL and certificate in the git-ignored `.env.local`, then run the migrations and the R-44 role check (§4). Stop here if the role check fails |
+| 3 | Owner | Google Cloud: create the project and web OAuth client (§5), then paste its ID and secret into Supabase |
+| 4 | Owner | Vercel: import the GitHub repository as `code-dungeon-staging`. Set the variables in §3 for **Production only**, Node.js **22.x**, and the production branch to `claude/tender-cerf-ooekni`; `main` doesn't hold the app yet. The first import may try to build `main`: ignore that build |
+| 5 | Owner | Vercel › Deployment Protection: choose **All Deployments**, so the production address is private too. Do this before sharing any address |
+| 6 | Owner | Set `APP_URL` to the address Vercel gives, set the Site URL and redirect list in Supabase to match (§5), and redeploy |
+| 7 | Both | Run the checks in §6 and record the results |
+| 8 | Owner | Create the one shareable link and send it to the testers. Delete it when the run ends |
+
+### Not known until it is tried
+
+- Whether Google's redirect back to `/auth/callback` keeps a tester's shareable-link access. If it doesn't, testers need Vercel accounts or the site needs another gate.
+- Whether the R-44 role check passes on Supabase.
+- Whether `verify-full` works through the pooler with the downloaded certificate.
+- Whether the Hobby plan's limits, which other projects on the same Vercel account share, are enough. A few testers should stay far below them.
+
+### Owner decisions
+
+1. Google first (stage 1 as above), or buy a domain now and set up email links too.
+2. Confirm that staging is still personal and non-commercial (R-60; the Hobby wording was read in October and not found again on the pages re-read in December, so check it when you sign up). If not, use Vercel Pro from the start, at $20/month.
+3. Who the testers are. They should be 13 or older and know that the lessons are not human-reviewed yet and that their progress may be lost.
