@@ -342,5 +342,5 @@ EditMode 10/10, PlayMode 43/43. Vitest covers the page side.
 ### Not verified
 
 - The real build inside the real `/play/world` page: it needs a signed-in player and PostgreSQL, which this laptop doesn't have. The measurements used a small test page.
-- `e2e/world.spec.ts` has not run (T-11).
+- `e2e/world.spec.ts` passes in GitHub CI run 51714351592, but with a stand-in for Unity's loader, so it doesn't cover the real build (T-11).
 - Slower laptops, phones, Safari, Firefox, real download times, and any scene with art.

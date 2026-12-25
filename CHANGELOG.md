@@ -7,7 +7,7 @@
 - **Operations:** `/api/health`, a startup configuration check, database timeouts, a staging smoke workflow and a leaderboard totals check.
 - **Lessons:** three false statements corrected, five questions made fair, code and lists keep their line breaks, and answer options are shuffled the same way for everyone. Still AI-reviewed only: 0 of 25 levels have a human review.
 - **Interface:** safer retries when an answer's result is lost, clearer error pages, an icon and `robots.txt` (closed unless `SITE_PUBLIC=true`).
-- **Not run:** the PostgreSQL suites and all Playwright tests (no database on this laptop).
+- **Tests:** the PostgreSQL suites and all 48 Playwright tests pass in GitHub CI run 51714351592. They can't run on the Windows laptop, which has no PostgreSQL.
 - **Dependencies:** Next.js and `eslint-config-next` upgraded from 16.4.1 to 16.4.5 for seven security advisories (R-68). Other packages fixed with `npm audit fix`, which now reports 0 vulnerabilities (R-69).
 
 ## T-07 interaction and gate (2026-12-24)
