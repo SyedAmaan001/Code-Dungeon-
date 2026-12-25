@@ -3,7 +3,7 @@
 - **Status:** **Option A APPROVED for Mumbai (DEC-022, 18 October 2026).** Nothing has been created by Claude; the owner creates accounts and resources.
 - **Original status:** PROPOSAL. **Nothing in this document has been created.** No account, project, key or paid resource exists. Each resource below needs the owner's explicit approval, and most need the owner to create the account themselves.
 - **Purpose:** this is Phase 7 of `docs/PHASE_6_REPORT.md` §8: a private hosted staging environment. It is the first time real Google sign-in, real Supabase email and real account deletion can be verified (R-47, R-51), and the first check of the database roles on a managed host (R-44).
-- **Setup steps:** §11 (added 25 December 2026) is the order to follow. It proposes starting with Google sign-in only, which needs no domain.
+- **Setup steps:** §11 (added 25 December 2026) is the order to follow. It starts with Google sign-in only, which needs no domain.
 - **Pricing date:** 25 December 2026 for Supabase, Vercel, Resend and Google (first read 18 October 2026; the figures below had not changed), from the official pages listed in §9. Prices and limits change, so re-check them on the day you approve.
 - **Rules this follows:** `CLAUDE.md` § Security and spending; `docs/EXECUTION.md` (cloud-plan requirement); DEC-009 (Supabase Auth: Google plus magic link); DEC-013 (Supabase and Vercel intended, nothing provisioned); DEC-015 (account deletion needs a server-only key).
 
@@ -73,7 +73,7 @@ Before every deployment, run `npm run config:check` with the deployment's variab
    - The DB test suite passes with `DATABASE_PREPARE=false` locally (63/63). That proves the driver setting, not the pooler itself.
 2. **Turn off the Data API first.** The app never uses Supabase's REST or GraphQL data endpoints. In the Supabase dashboard, open Integrations › Data API and turn **Enable Data API** off, before running migrations. Migration 0006 also revokes every privilege the API roles (`anon`, `authenticated`, `service_role`) hold on Code Dungeon objects, and their defaults for future objects. That way the publishable key can never reach our tables or `SECURITY DEFINER` functions even if the Data API is turned back on. Source: https://supabase.com/docs/guides/api/hardening-data-api
 3. **Migrations (0001–0007):**
-   - Run them from the laptop over the **shared pooler in session mode (port 5432)**, as the project's `postgres` user: `DATABASE_URL=<session-pooler URL>?sslmode=verify-full npm run db:migrate` (with `DATABASE_CA_CERT` set as in §3), then `npm run db:status`.
+   - Run them from the laptop over the **shared pooler in session mode (port 5432)**, as the project's `postgres` user: the commands are in §11, step 2. The URL must end in `?sslmode=verify-full`.
    - Migrations run once each, in their own transaction, behind an advisory lock. Re-running is a no-op.
 4. **R-44 check: must pass before the app is pointed at the project.** Supabase's `postgres` role is not a superuser. Run these as that role and record the results:
 
@@ -102,7 +102,7 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 ## 6. Verification after setup (records go in a new report)
 
 1. Run `npm run config:check` with the deployment variables: no errors.
-2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 16 checks. It can't yet get past Vercel's deployment protection (§11, step 0). Against the local production build in Supabase mode it passed 15/15 on 18 October 2026; the 16th, `GET /api/health` (database reachable and migrated), was added later and has not run against a server yet.
+2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 16 checks. Behind Vercel's deployment protection, add `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel › Deployment Protection › Protection Bypass for Automation) to `.env.staging.local` and run `node --env-file=.env.staging.local --import tsx scripts/smoke.ts https://<staging-url>`. The secret is sent only to that address. The GitHub workflow `staging-smoke.yml` has no secret, so it works only on a site without protection. Against the local production build in Supabase mode it passed 15/15 on 18 October 2026; the 16th, `GET /api/health` (database reachable and migrated), was added later and has not run against a server yet.
 3. Do the real-provider journeys by hand: the same ones as `e2e/supabase-auth.spec.ts`.
    - Google sign-in and onboarding.
    - An unverified email is refused.
@@ -159,11 +159,11 @@ Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.m
 6. Approve the staging verification run (§6), and say who the testers are (at most a few people while content is unreviewed).
 7. Still pending, separately: human content review (DEC-011) and DEC-014 (leaderboard opt-in).
 
-## 11. Staging setup, step by step (proposed 25 December 2026)
+## 11. Staging setup, step by step
 
-Nothing here has been done. Each step says who does it.
+Only step 0 has been done; no account or project exists for it yet. Each step says who does it.
 
-**Proposal: Google sign-in first, email links later.** Resend only emails other people from a domain you own and have verified, so email links for testers cost a domain. Google sign-in needs no domain. Supabase's built-in sender (2 emails an hour, project team members only) is enough for the owner to test one email link. Until custom SMTP exists, tell testers to use Google: the sign-in page still shows the email form, and it won't work for them.
+**Approved by the owner on 25 December 2026 (DEC-024): Google sign-in first, email links later.** Resend only emails other people from a domain you own and have verified, so email links for testers cost a domain. Google sign-in needs no domain. Supabase's built-in sender (2 emails an hour, project team members only) is enough for the owner to test one email link. Until custom SMTP exists, tell testers to use Google: the sign-in page still shows the email form, and it won't work for them.
 
 | Stage | Adds | Cost |
 |---|---|---|
@@ -175,13 +175,13 @@ Nothing here has been done. Each step says who does it.
 
 | # | Who | Step |
 |---|---|---|
-| 0 | Claude, in the repository | Add `vercel.json` with `"regions": ["bom1"]`: Vercel's default is Washington, D.C., far from a Mumbai database. Let `npm run smoke` send Vercel's `x-vercel-protection-bypass` header from an environment variable, so it can check a protected site |
+| 0 | Claude, in the repository. **Done 25 December 2026; not yet tried on Vercel** | Add `vercel.json` with `"regions": ["bom1"]`: Vercel's default is Washington, D.C., far from a Mumbai database. Let `npm run smoke` send Vercel's `x-vercel-protection-bypass` header from an environment variable, so it can check a protected site |
 | 1 | Owner | Supabase: create `code-dungeon-staging` in Mumbai (`ap-south-1`). Free allows 2 active projects. Turn the Data API off and SSL enforcement on. Download the database certificate |
-| 2 | Owner runs, Claude guides | Put the session-pooler URL and certificate in the git-ignored `.env.local`, then run the migrations and the R-44 role check (§4). Stop here if the role check fails |
+| 2 | Owner runs, Claude guides | Put `DATABASE_URL` (session pooler) and `DATABASE_CA_CERT` (the certificate text in double quotes) in a new git-ignored file, `.env.staging.local`; keep them out of `.env.local`, which local play uses. Run `node --env-file=.env.staging.local --import tsx scripts/db/migrate.ts`, again with `--status`, then the R-44 role check (§4). Stop here if the role check fails |
 | 3 | Owner | Google Cloud: create the project and web OAuth client (§5), then paste its ID and secret into Supabase |
 | 4 | Owner | Vercel: import the GitHub repository as `code-dungeon-staging`. Set the variables in §3 for **Production only**, Node.js **22.x**, and the production branch to `claude/tender-cerf-ooekni`; `main` doesn't hold the app yet. The first import may try to build `main`: ignore that build |
 | 5 | Owner | Vercel › Deployment Protection: choose **All Deployments**, so the production address is private too. Do this before sharing any address |
-| 6 | Owner | Set `APP_URL` to the address Vercel gives, set the Site URL and redirect list in Supabase to match (§5), and redeploy |
+| 6 | Owner | Until `APP_URL` is set, every page shows an error on purpose: the server refuses to start with settings missing. Set `APP_URL` to the address Vercel gives, set the Site URL and redirect list in Supabase to match (§5), and redeploy |
 | 7 | Both | Run the checks in §6 and record the results |
 | 8 | Owner | Create the one shareable link and send it to the testers. Delete it when the run ends |
 
@@ -194,6 +194,6 @@ Nothing here has been done. Each step says who does it.
 
 ### Owner decisions
 
-1. Google first (stage 1 as above), or buy a domain now and set up email links too.
+1. **Decided (DEC-024):** Google first, stage 1 as above.
 2. Confirm that staging is still personal and non-commercial (R-60; the Hobby wording was read in October and not found again on the pages re-read in December, so check it when you sign up). If not, use Vercel Pro from the start, at $20/month.
 3. Who the testers are. They should be 13 or older and know that the lessons are not human-reviewed yet and that their progress may be lost.

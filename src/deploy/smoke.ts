@@ -75,10 +75,23 @@ export function sameOriginScripts(html: string, base: URL): string[] {
   return [...new Set(urls.filter((u) => u.origin === base.origin).map((u) => u.toString()))];
 }
 
-export async function runSmoke(baseUrl: string, fetchImpl: Fetch = fetch): Promise<SmokeResult[]> {
+/**
+ * `bypassSecret` lets the check into a site behind Vercel's deployment protection. It goes only to
+ * `baseUrl`'s own origin, over https, and redirects are never followed, so it can't be forwarded.
+ */
+export async function runSmoke(
+  baseUrl: string,
+  fetchImpl: Fetch = fetch,
+  bypassSecret?: string,
+): Promise<SmokeResult[]> {
   const base = new URL(baseUrl);
-  const at = (path: string) => new URL(path, base).toString();
-  const get = (path: string) => fetchImpl(at(path), { redirect: "manual" });
+  if (bypassSecret && base.protocol !== "https:")
+    throw new Error("the protection bypass secret is only sent over https");
+  const init: RequestInit = {
+    redirect: "manual",
+    ...(bypassSecret && { headers: { "x-vercel-protection-bypass": bypassSecret } }),
+  };
+  const get = (path: string) => fetchImpl(new URL(path, base).toString(), init);
   const results: SmokeResult[] = [];
 
   const home = await get("/");
@@ -141,13 +154,17 @@ export async function runSmoke(baseUrl: string, fetchImpl: Fetch = fetch): Promi
 
   const scripts = sameOriginScripts(homeHtml + signInHtml, base);
   const leaks = new Set([...findForbidden(homeHtml), ...findForbidden(signInHtml)]);
+  let unread = 0;
   for (const src of scripts) {
-    const res = await fetchImpl(src);
-    for (const s of findForbidden(await res.text())) leaks.add(s);
+    const res = await fetchImpl(src, init);
+    const text = await res.text();
+    if (res.status !== 200) unread++;
+    for (const s of findForbidden(text)) leaks.add(s);
   }
   results.push({
     name: `no secrets or answer keys in pages and ${scripts.length} script(s)`,
-    ok: leaks.size === 0,
+    ok: leaks.size === 0 && unread === 0,
+    ...(unread > 0 && { detail: `${unread} script(s) could not be read` }),
     ...(leaks.size > 0 && { detail: `found: ${[...leaks].join(", ")}` }),
   });
   return results;

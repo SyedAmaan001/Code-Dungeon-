@@ -1,5 +1,11 @@
 # Changelog
 
+## Staging preparation (2026-12-25)
+
+- `vercel.json` runs server functions in Mumbai (`bom1`), next to the planned database. Not yet tried on Vercel.
+- `npm run smoke` can check a site behind Vercel's deployment protection (`VERCEL_AUTOMATION_BYPASS_SECRET`). The secret goes only to the site being checked, over https. A page script that can't be read now fails the check instead of being skipped.
+- Staging starts with Google sign-in only (DEC-024). Setup steps: `docs/cloud-plan.md` §11.
+
 ## V1 readiness round (2026-12-25)
 
 - **World:** the Unity grey box is connected to a new `/play/world` page (off unless `WORLD_CLIENT=on`). First browser build: 14.5 MB, 144 fps on Intel UHD graphics.

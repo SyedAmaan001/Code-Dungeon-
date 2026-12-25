@@ -79,6 +79,44 @@ describe("deployment smoke test", () => {
     expect(failures(results)).toEqual([check]);
   });
 
+  it("sends the protection bypass only to the site itself and never follows redirects", async () => {
+    const { fetchImpl } = deployment();
+    const calls: { origin: string; secret: string | null; redirect?: string }[] = [];
+    const record = (url: string, init?: RequestInit) => {
+      const secret = new Headers(init?.headers).get("x-vercel-protection-bypass");
+      calls.push({ origin: new URL(url).origin, secret, redirect: init?.redirect });
+      return fetchImpl(url, init);
+    };
+    const results = await runSmoke("https://staging.example.org", record, "test-bypass");
+    expect(failures(results)).toEqual([]);
+    expect(JSON.stringify(results)).not.toContain("test-bypass");
+    expect(calls.length).toBeGreaterThan(6);
+    for (const call of calls)
+      expect(call).toEqual({
+        origin: "https://staging.example.org",
+        secret: "test-bypass",
+        redirect: "manual",
+      });
+  });
+
+  it("refuses to send the protection bypass over http", async () => {
+    const { fetchImpl, seen } = deployment();
+    await expect(runSmoke("http://staging.example.org", fetchImpl, "test-bypass")).rejects.toThrow(
+      "only sent over https",
+    );
+    expect(seen).toEqual([]);
+  });
+
+  it("fails when a page script can't be read, instead of skipping it", async () => {
+    const { fetchImpl } = deployment();
+    const redirecting = async (url: string, init?: RequestInit) =>
+      url.includes("/_next/")
+        ? new Response(null, { status: 307, headers: { location: "https://vercel.com/login" } })
+        : fetchImpl(url, init);
+    const results = await runSmoke("https://staging.example.org", redirecting);
+    expect(failures(results)).toEqual(["no secrets or answer keys in pages and 1 script(s)"]);
+  });
+
   it("finds forbidden strings and same-origin scripts", () => {
     expect(findForbidden("x postgresql://u@h/db y service_role")).toEqual([
       "postgresql://",

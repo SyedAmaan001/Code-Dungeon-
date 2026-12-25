@@ -1,6 +1,7 @@
 /**
  * Deployment smoke test: `npm run smoke -- https://staging.example.org`.
- * Read-only and credential-free (src/deploy/smoke.ts). Exit code 1 if any check fails.
+ * Read-only (src/deploy/smoke.ts). Exit code 1 if any check fails. For a site behind Vercel's
+ * deployment protection, set VERCEL_AUTOMATION_BYPASS_SECRET; it is never printed.
  */
 import { runSmoke } from "../src/deploy/smoke";
 
@@ -10,7 +11,8 @@ if (!base) {
   process.exit(2);
 }
 
-const results = await runSmoke(base);
+const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET?.trim() || undefined;
+const results = await runSmoke(base, fetch, bypass);
 for (const r of results)
   console.log(`${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? ` (${r.detail})` : ""}`);
 const failed = results.filter((r) => !r.ok).length;

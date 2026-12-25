@@ -303,6 +303,13 @@
 - Before the app is connected, the Supabase Data API is turned off and migration 0006 removes Data API role grants on Code Dungeon objects (see `docs/cloud-plan.md` §4).
 - Revisit trigger: real learners, any public use, or commercial launch. Then move to Option B (paid tiers with backups).
 
+### DEC-024 — Staging starts with Google sign-in only
+- Status: **APPROVED by the owner** (25 December 2026, in the local Claude Code session)
+- Decision: carry out stage 1 of `docs/cloud-plan.md` §11: Supabase Free, Vercel Hobby and a Google OAuth client, at $0. It narrows DEC-022, which included an email provider.
+- Why: emailing testers a sign-in link needs a domain the owner has bought and verified; Google sign-in doesn't.
+- Trade-off: the sign-in page still shows the email form, which won't work for testers until custom SMTP is set up.
+- Revisit trigger: a domain is bought, or testers can't use Google.
+
 ### DEC-023 — Unity world client: WebGL inside the Next.js shell, backend stays authoritative
 - Status: **CONFIRMED — approved by the owner in chat on 19 November 2026**
 - Context/problem: the owner wants a hybrid cinematic RPG with explorable 3D worlds. The backend (learning engine, game engine, PostgreSQL) works, and it must stay the authority for identity, XP, progression, quests, achievements and the leaderboard. `docs/API_CONTRACTS.md` exposes server actions, not an HTTP API.
