@@ -43,7 +43,7 @@ Two tracks. The first doesn't wait for the second.
 1. **Put the existing 25-level web game on hosted staging** (Phase 7, `docs/ANTIGRAVITY_PROMPT.md`). It already works locally, so this is the quickest real release. It needs the owner to create the Supabase project and connect Vercel.
 2. **Add the Unity world as an optional page.** T-08 to T-11 with grey-box art, then art from CC0 kits (T-12), then hardening (T-13 to T-15). The first grey-box browser build is 14.5 MB and runs at 144 fps on Intel UHD graphics (`docs/UNITY_SLICE_REPORT.md` §8).
 
-Blockers: npm doesn't run on the Windows laptop (NVM4306; reinstall Node 22 through nvm), which stops `npm run check`, the browser tests and the Next.js security upgrade (R-68). PostgreSQL is missing too, so the database suites are skipped. The art kits (reuse audit #25 and #26) need the owner's yes.
+Blockers: PostgreSQL is not installed on the Windows laptop, so the database suites are skipped and the browser tests can't run there. The art kits (reuse audit #25 and #26) need the owner's yes.
 
 Tool verdicts are in `docs/OPEN_SOURCE_REUSE_AUDIT.md`, #25 to #34.
 

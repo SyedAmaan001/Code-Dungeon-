@@ -11,7 +11,7 @@
 - Movement, cameras, examine points and the gate are built and tested: `docs/UNITY_SLICE_REPORT.md` §5 to §7.
 - `GateView.SetState` accepts a state, `GateStates.FromLevelStatus` maps a level status to one, and `GateView.EnterRequested` fires when the player wants to enter. Nothing is connected to them yet.
 - `PlayerGameView` in `src/services/game-service.ts` is the server's view of a player. `src/learning/projection.ts` shows the whitelist pattern to follow.
-- On 24 December 2026 npm did not run on the Windows laptop (NVM4306). Check `npm --version` first. If it still fails, ask the owner to reinstall Node 22 through nvm; don't bypass the check.
+- npm was blocked on the Windows laptop (NVM4306) until Node 22.23.5 was reinstalled on 25 December 2026. Check `npm --version` first. If it still fails, ask the owner to reinstall Node 22 through nvm; don't bypass the check.
 
 **What to build**
 
