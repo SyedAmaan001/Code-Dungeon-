@@ -41,6 +41,7 @@ describeDb("migrations", () => {
       "0005_account_rate_limits",
       "0006_data_api_lockdown",
       "0007_function_default_privileges",
+      "0008_app_role_membership",
     ];
     expect(first).toEqual({ applied: all, alreadyApplied: [] });
     const second = await migrate(db.sql, MIGRATIONS_DIR);

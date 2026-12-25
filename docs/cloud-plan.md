@@ -1,7 +1,7 @@
 # Code Dungeon — hosted staging plan (for owner approval)
 
-- **Status:** **Option A APPROVED for Mumbai (DEC-022, 18 October 2026).** Nothing has been created by Claude; the owner creates accounts and resources.
-- **Original status:** PROPOSAL. **Nothing in this document has been created.** No account, project, key or paid resource exists. Each resource below needs the owner's explicit approval, and most need the owner to create the account themselves.
+- **Status:** **Option A APPROVED for Mumbai (DEC-022, 18 October 2026).** The Supabase project exists since 25 December 2026; nothing else does (§11).
+- **Original status (October 2026):** PROPOSAL. Nothing in this document had been created. No account, project, key or paid resource exists. Each resource below needs the owner's explicit approval, and most need the owner to create the account themselves.
 - **Purpose:** this is Phase 7 of `docs/PHASE_6_REPORT.md` §8: a private hosted staging environment. It is the first time real Google sign-in, real Supabase email and real account deletion can be verified (R-47, R-51), and the first check of the database roles on a managed host (R-44).
 - **Setup steps:** §11 (added 25 December 2026) is the order to follow. It starts with Google sign-in only, which needs no domain.
 - **Pricing date:** 25 December 2026 for Supabase, Vercel, Resend and Google (first read 18 October 2026; the figures below had not changed), from the official pages listed in §9. Prices and limits change, so re-check them on the day you approve.
@@ -72,7 +72,7 @@ Before every deployment, run `npm run config:check` with the deployment's variab
    - Every query the app runs is inside a transaction (`scoped()` in `src/services/postgres-player-store.ts`). So `SET LOCAL ROLE` and `set_config(..., true)`, which only last for one transaction, behave correctly through that pooler.
    - The DB test suite passes with `DATABASE_PREPARE=false` locally (63/63). That proves the driver setting, not the pooler itself.
 2. **Turn off the Data API first.** The app never uses Supabase's REST or GraphQL data endpoints. In the Supabase dashboard, open Integrations › Data API and turn **Enable Data API** off, before running migrations. Migration 0006 also revokes every privilege the API roles (`anon`, `authenticated`, `service_role`) hold on Code Dungeon objects, and their defaults for future objects. That way the publishable key can never reach our tables or `SECURITY DEFINER` functions even if the Data API is turned back on. Source: https://supabase.com/docs/guides/api/hardening-data-api
-3. **Migrations (0001–0007):**
+3. **Migrations (0001–0008):**
    - Run them from the laptop over the **shared pooler in session mode (port 5432)**, as the project's `postgres` user: the commands are in §11, step 2. The URL must end in `?sslmode=verify-full`.
    - Migrations run once each, in their own transaction, behind an advisory lock. Re-running is a no-op.
 4. **R-44 check: must pass before the app is pointed at the project.** Supabase's `postgres` role is not a superuser. Run these as that role and record the results:
@@ -83,8 +83,8 @@ Before every deployment, run `npm run config:check` with the deployment's variab
    SELECT has_function_privilege('code_dungeon_app', 'leaderboard_page(text, integer, integer)', 'EXECUTE');
    ```
 
-   - If `SET LOCAL ROLE` is refused, the connecting role is missing membership of `code_dungeon_app`. PostgreSQL 16+ doesn't give a role's creator the right to `SET` to it unless that is granted explicitly. The fix is an additive migration granting membership with `SET` to the connecting role. Write and test it then, against the real version, rather than guessing now.
-   - Also run `tests/db` locally against PostgreSQL of the **same major version** as the Supabase project.
+   - If `SET LOCAL ROLE` is refused, the connecting role is missing membership of `code_dungeon_app`. PostgreSQL 16+ doesn't give a role's creator the right to `SET` to it unless that is granted explicitly. **This was the case on the staging project (PostgreSQL 17.12, checked 25 December 2026).** Migration 0008 grants the connecting role membership with `SET`. The same grant, tried there on a throwaway role in a rolled-back transaction, allowed the switch and row-level security applied.
+   - CI runs `tests/db` on PostgreSQL 17, the staging project's major version.
 5. **Backups:** Free has none, and Pro keeps daily backups for 7 days. Before moving staging data anywhere important, take a `pg_dump` over the session pooler.
 
 ## 5. Sign-in configuration
@@ -161,7 +161,7 @@ Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.m
 
 ## 11. Staging setup, step by step
 
-Only step 0 has been done; no account or project exists for it yet. Each step says who does it.
+Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25 December 2026 through the owner's Supabase connection, Free plan, $0). Its dashboard settings, the migrations and everything after them are still to do. Each step says who does it.
 
 **Approved by the owner on 25 December 2026 (DEC-024): Google sign-in first, email links later.** Resend only emails other people from a domain you own and have verified, so email links for testers cost a domain. Google sign-in needs no domain. Supabase's built-in sender (2 emails an hour, project team members only) is enough for the owner to test one email link. Until custom SMTP exists, tell testers to use Google: the sign-in page still shows the email form, and it won't work for them.
 
@@ -176,7 +176,7 @@ Only step 0 has been done; no account or project exists for it yet. Each step sa
 | # | Who | Step |
 |---|---|---|
 | 0 | Claude, in the repository. **Done 25 December 2026; not yet tried on Vercel** | Add `vercel.json` with `"regions": ["bom1"]`: Vercel's default is Washington, D.C., far from a Mumbai database. Let `npm run smoke` send Vercel's `x-vercel-protection-bypass` header from an environment variable, so it can check a protected site |
-| 1 | Owner | Supabase: create `code-dungeon-staging` in Mumbai (`ap-south-1`). Free allows 2 active projects. Turn the Data API off and SSL enforcement on. Download the database certificate |
+| 1 | Project: Claude (**done**). Settings: owner | Supabase: create `code-dungeon-staging` in Mumbai (`ap-south-1`). Free allows 2 active projects. Reset the database password and save it. Turn the Data API off and SSL enforcement on. Download the database certificate |
 | 2 | Owner runs, Claude guides | Put `DATABASE_URL` (session pooler) and `DATABASE_CA_CERT` (the certificate text in double quotes) in a new git-ignored file, `.env.staging.local`; keep them out of `.env.local`, which local play uses. Run `node --env-file=.env.staging.local --import tsx scripts/db/migrate.ts`, again with `--status`, then the R-44 role check (§4). Stop here if the role check fails |
 | 3 | Owner | Google Cloud: create the project and web OAuth client (§5), then paste its ID and secret into Supabase |
 | 4 | Owner | Vercel: import the GitHub repository as `code-dungeon-staging`. Set the variables in §3 for **Production only**, Node.js **22.x**, and the production branch to `claude/tender-cerf-ooekni`; `main` doesn't hold the app yet. The first import may try to build `main`: ignore that build |
@@ -188,7 +188,7 @@ Only step 0 has been done; no account or project exists for it yet. Each step sa
 ### Not known until it is tried
 
 - Whether Google's redirect back to `/auth/callback` keeps a tester's shareable-link access. If it doesn't, testers need Vercel accounts or the site needs another gate.
-- Whether the R-44 role check passes on Supabase.
+- Whether the R-44 role check passes on Supabase after migration 0008.
 - Whether `verify-full` works through the pooler with the downloaded certificate.
 - Whether the Hobby plan's limits, which other projects on the same Vercel account share, are enough. A few testers should stay far below them.
 

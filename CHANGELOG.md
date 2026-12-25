@@ -4,6 +4,8 @@
 
 - `vercel.json` runs server functions in Mumbai (`bom1`), next to the planned database. Not yet tried on Vercel.
 - `npm run smoke` can check a site behind Vercel's deployment protection (`VERCEL_AUTOMATION_BYPASS_SECRET`). The secret goes only to the site being checked, over https. A page script that can't be read now fails the check instead of being skipped.
+- Migration 0008 lets a non-superuser host role switch to `code_dungeon_app`. Supabase refused the switch (R-44), so without it every player request would have failed. CI now tests on PostgreSQL 17, like the staging project.
+- The Supabase staging project exists (Mumbai, Free, $0). It is still empty.
 - Staging starts with Google sign-in only (DEC-024). Setup steps: `docs/cloud-plan.md` §11.
 
 ## V1 readiness round (2026-12-25)

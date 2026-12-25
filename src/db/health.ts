@@ -6,7 +6,7 @@ import type { Sql } from "./client";
  * the SQL files are not part of a deployed build. A newer schema is fine: migrations are
  * additive, so an older build keeps working after a rollback.
  */
-export const LATEST_MIGRATION = "0007";
+export const LATEST_MIGRATION = "0008";
 
 /** False when a migration is missing; throws when the database cannot be reached. */
 export async function databaseReady(sql: Sql): Promise<boolean> {

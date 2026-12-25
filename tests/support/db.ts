@@ -3,7 +3,7 @@
  * db/migrations, and dropped afterwards.
  *
  * TEST_DATABASE_URL must point at a PostgreSQL server where the user may CREATE DATABASE
- * (local: `npm run db:local -- start`; CI: a postgres:16 service). Without it the database
+ * (local: `npm run db:local -- start`; CI: a postgres:17 service). Without it the database
  * suites are skipped — unless REQUIRE_DB_TESTS=1 (set in CI), which makes them fail instead.
  */
 import { randomBytes } from "node:crypto";
