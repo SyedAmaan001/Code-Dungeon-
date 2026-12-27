@@ -1,8 +1,9 @@
 /**
  * Authentication mode, read from the environment (DEC-009).
  *
- *   AUTH_MODE=supabase  Supabase Auth (Google OAuth + email magic link). Needs
- *                       NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, APP_URL.
+ *   AUTH_MODE=supabase  Supabase Auth. Needs NEXT_PUBLIC_SUPABASE_URL,
+ *                       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, APP_URL. AUTH_METHODS lists the
+ *                       sign-in methods to offer: github, google, email (default github,email).
  *   AUTH_MODE=dev       Development-only sign-in for local play and tests. Needs
  *                       DEV_AUTH_SECRET (32+ characters). Refused when NODE_ENV=production.
  *   unset               Sign-in disabled: protected pages explain that auth is not configured.
@@ -11,6 +12,12 @@
  * No service-role key is ever read: the app only uses the publishable key.
  */
 
+export const OAUTH_PROVIDERS = ["github", "google"] as const;
+export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+export type AuthMethod = OAuthProvider | "email";
+const AUTH_METHODS: readonly AuthMethod[] = [...OAUTH_PROVIDERS, "email"];
+const DEFAULT_METHODS = "github,email";
+
 export type AuthConfig =
   | {
       mode: "supabase";
@@ -18,6 +25,8 @@ export type AuthConfig =
       publishableKey: string;
       /** Public origin used for OAuth and magic-link redirects (never taken from request headers). */
       appUrl: string;
+      /** Sign-in methods to offer. Each must also be switched on in the Supabase project. */
+      methods: AuthMethod[];
     }
   | { mode: "dev"; secret: string }
   | { mode: "disabled"; reason: string };
@@ -26,6 +35,13 @@ type Env = Record<string, string | undefined>;
 
 const DISABLED_HELP =
   "Sign-in is not configured. Set AUTH_MODE=dev for local development, or AUTH_MODE=supabase once a Supabase project is approved.";
+
+/** The listed methods in display order, or undefined when a name is unknown. */
+function readMethods(raw: string | undefined): AuthMethod[] | undefined {
+  const names = (raw?.trim() || DEFAULT_METHODS).split(",").map((n) => n.trim().toLowerCase());
+  if (names.some((n) => !AUTH_METHODS.includes(n as AuthMethod))) return undefined;
+  return AUTH_METHODS.filter((m) => names.includes(m));
+}
 
 function origin(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
@@ -98,7 +114,13 @@ export function readAuthConfig(env: Env): AuthConfig {
       !isLoopback(supabaseUrl)
     )
       return { mode: "disabled", reason: "NEXT_PUBLIC_SUPABASE_URL must use https in production." };
-    return { mode: "supabase", supabaseUrl, publishableKey, appUrl };
+    const methods = readMethods(env.AUTH_METHODS);
+    if (!methods)
+      return {
+        mode: "disabled",
+        reason: "AUTH_METHODS must be a comma-separated list of github, google and email.",
+      };
+    return { mode: "supabase", supabaseUrl, publishableKey, appUrl, methods };
   }
 
   return { mode: "disabled", reason: `Unknown AUTH_MODE "${mode}". ${DISABLED_HELP}` };

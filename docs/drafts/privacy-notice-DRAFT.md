@@ -35,7 +35,7 @@ Our game database does not store your email address, and we don't use passwords.
 
 ## Signing in
 
-Sign-in is handled by Supabase. You can sign in with Google or with a link sent to your email. Supabase keeps your email address and sign-in record, and may keep the basic profile details that Google sends. [Confirm the exact fields, logs and retention in the live Supabase project.]
+Sign-in is handled by Supabase. You can sign in with GitHub or with a link sent to your email. [Update if Google sign-in is switched on.] Supabase keeps your email address and sign-in record, and may keep the basic profile details that GitHub sends. [Confirm the exact fields, logs and retention in the live Supabase project.]
 
 ## The leaderboard
 
@@ -55,7 +55,7 @@ The app's code contains no advertising or analytics cookies. [Confirm that hosti
 
 - **Supabase:** sign-in and database. [Region: Mumbai, India is approved for private staging only. Confirm for launch.]
 - **Vercel:** website hosting. It may process technical data such as IP addresses in its logs. [Confirm what is logged and for how long.]
-- **Google:** only if you sign in with Google.
+- **GitHub:** only if you sign in with GitHub.
 - **[Email provider]:** sends sign-in emails.
 
 [Contracts with these providers, and rules for sending data between countries.]

@@ -3,7 +3,7 @@
 - **Status:** **Option A APPROVED for Mumbai (DEC-022, 18 October 2026).** The Supabase project exists since 25 December 2026; nothing else does (§11).
 - **Original status (October 2026):** PROPOSAL. Nothing in this document had been created. No account, project, key or paid resource exists. Each resource below needs the owner's explicit approval, and most need the owner to create the account themselves.
 - **Purpose:** this is Phase 7 of `docs/PHASE_6_REPORT.md` §8: a private hosted staging environment. It is the first time real Google sign-in, real Supabase email and real account deletion can be verified (R-47, R-51), and the first check of the database roles on a managed host (R-44).
-- **Setup steps:** §11 (added 25 December 2026) is the order to follow. It starts with Google sign-in only, which needs no domain.
+- **Setup steps:** §11 (added 25 December 2026) is the order to follow. It starts with GitHub sign-in and email links through Gmail, which need no domain.
 - **Pricing date:** 25 December 2026 for Supabase, Vercel, Resend and Google (first read 18 October 2026; the figures below had not changed), from the official pages listed in §9. Prices and limits change, so re-check them on the day you approve.
 - **Rules this follows:** `CLAUDE.md` § Security and spending; `docs/EXECUTION.md` (cloud-plan requirement); DEC-009 (Supabase Auth: Google plus magic link); DEC-013 (Supabase and Vercel intended, nothing provisioned); DEC-015 (account deletion needs a server-only key).
 
@@ -53,6 +53,7 @@ Set every value in the Vercel project's environment settings (Production and Pre
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase › Project settings › API | no (public) | `https://<ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase › API keys › publishable | no (public by design) | Starts `sb_publishable_` |
 | `SUPABASE_SECRET_KEY` | Supabase › API keys › secret | **yes, server only** | Used only for account deletion (DEC-015). Never use a `NEXT_PUBLIC_` name for it: the app refuses to start. Owner holds it. Rotate it if exposed |
+| `AUTH_METHODS` | `github,email` | no | Sign-in methods to offer: `github`, `google`, `email`. Each must also be on in Supabase. Empty means `github,email`; an unknown name stops the server |
 | `APP_URL` | the Vercel staging URL | no | Must be https (`config:check` enforces this) |
 | `DATABASE_URL` | Supabase › Connect › **shared pooler, transaction mode** (port 6543) | **yes** | Must include `?sslmode=verify-full`: the driver (postgres 3.4.9) encrypts with `require` but does not check the server's certificate. Its password is the database password |
 | `DATABASE_CA_CERT` | Supabase › Database settings › SSL configuration › download certificate | no | The certificate's PEM text, not a path. Supabase signs its database certificates with its own authority, so `verify-full` is expected to fail without it. Confirm on the real project |
@@ -91,11 +92,13 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 
 | Where | Setting |
 |---|---|
-| Google Cloud › OAuth consent screen | External. App name "Code Dungeon (staging)". Scopes `openid`, `email` and `profile` only. Support email: the owner's |
+| GitHub › Settings › Developer settings › OAuth apps | Name "Code Dungeon (staging)". Homepage URL = `APP_URL`. **Authorization callback URL:** `https://<ref>.supabase.co/auth/v1/callback`. Device Flow off |
+| Supabase › Auth › Providers › GitHub | The client ID and client secret from GitHub. The owner pastes the secret here only |
+| Google Cloud › OAuth consent screen (**not used on staging**, DEC-025) | External. App name "Code Dungeon (staging)". Scopes `openid`, `email` and `profile` only. Support email: the owner's |
 | Google Cloud › Credentials › OAuth client (Web) | **Authorised redirect URI:** `https://<ref>.supabase.co/auth/v1/callback`. Google returns to Supabase, not to the app |
 | Supabase › Auth › Providers › Google | The client ID and client secret from Google. The client secret is a secret; the owner pastes it here only |
 | Supabase › Auth › URL configuration | Site URL = `APP_URL`. Redirect allow-list = `APP_URL/auth/callback` |
-| Supabase › Auth › Email | Custom SMTP (Resend). The built-in sender allows **2 emails/hour, only to project team members**, and is not for production. Custom SMTP starts at 30/hour in Supabase; raise it on the Rate Limits page if needed |
+| Supabase › Auth › Email | Custom SMTP. Staging: Gmail, host `smtp.gmail.com`, port `587`, username and sender = the full Gmail address, password = a Google app password (needs 2-Step Verification). Later: Resend. The built-in sender allows **2 emails/hour, only to project team members**, and is not for production. Custom SMTP starts at 30/hour in Supabase; raise it on the Rate Limits page if needed |
 | Supabase › Auth › Email templates (magic link) | Keep the default `{{ .ConfirmationURL }}` (PKCE flow, lands on `/auth/callback`). Don't link to a `token_hash` route: `/auth/confirm` was removed because opening such a link signed any visitor in to the sender's account |
 | Supabase › Auth | Require confirmed email (Code Dungeon already refuses unverified users) |
 
@@ -104,7 +107,8 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 1. Run `npm run config:check` with the deployment variables: no errors.
 2. Run `npm run smoke -- https://<staging-url>`. It is read-only and needs no credentials, and must pass all 16 checks. Behind Vercel's deployment protection, add `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel › Deployment Protection › Protection Bypass for Automation) to `.env.staging.local` and run `node --env-file=.env.staging.local --import tsx scripts/smoke.ts https://<staging-url>`. The secret is sent only to that address. The GitHub workflow `staging-smoke.yml` has no secret, so it works only on a site without protection. Against the local production build in Supabase mode it passed 15/15 on 18 October 2026; the 16th, `GET /api/health` (database reachable and migrated), was added later and has not run against a server yet.
 3. Do the real-provider journeys by hand: the same ones as `e2e/supabase-auth.spec.ts`.
-   - Google sign-in and onboarding.
+   - GitHub sign-in and onboarding.
+   - An email link sent to a tester's address: check that it arrives, and whether it lands in spam.
    - An unverified email is refused.
    - Magic link with a hostile `next`.
    - Sign-out.
@@ -163,12 +167,12 @@ Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.m
 
 Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25 December 2026 through the owner's Supabase connection, Free plan, $0). Step 2 was done on 27 December 2026 (results below). Next: turn the Data API off, then step 3. Each step says who does it.
 
-**Approved by the owner on 25 December 2026 (DEC-024): Google sign-in first, email links later.** Resend only emails other people from a domain you own and have verified, so email links for testers cost a domain. Google sign-in needs no domain. Supabase's built-in sender (2 emails an hour, project team members only) is enough for the owner to test one email link. Until custom SMTP exists, tell testers to use Google: the sign-in page still shows the email form, and it won't work for them.
+**Approved by the owner on 27 December 2026 (DEC-025): GitHub sign-in plus email links sent through Gmail.** The owner can't use Google Cloud. Resend only emails other people from a domain you own and have verified, so it waits for a domain. If only one of the two is ready, set `AUTH_METHODS` to that one, so testers aren't shown a method that doesn't work.
 
 | Stage | Adds | Cost |
 |---|---|---|
-| 1. Private staging, Google only | Supabase Free, Vercel Hobby, Google OAuth client | $0 |
-| 2. Email links for testers | A domain, Resend Free, custom SMTP | The domain's yearly price (not quoted here; check the registrar). Resend $0 |
+| 1. Private staging | Supabase Free, Vercel Hobby, GitHub OAuth app, a Gmail account for sending | $0 |
+| 2. Email from our own domain | A domain, Resend Free, custom SMTP | The domain's yearly price (not quoted here; check the registrar). Resend $0 |
 | 3. Before real learners | Supabase Pro ($25/month), Vercel Pro ($20/month) | $45/month before tax, plus the domain |
 
 ### Steps for stage 1
@@ -178,7 +182,7 @@ Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25
 | 0 | Claude, in the repository. **Done 25 December 2026; not yet tried on Vercel** | Add `vercel.json` with `"regions": ["bom1"]`: Vercel's default is Washington, D.C., far from a Mumbai database. Let `npm run smoke` send Vercel's `x-vercel-protection-bypass` header from an environment variable, so it can check a protected site |
 | 1 | Project: Claude (**done**). Settings: owner | Supabase: create `code-dungeon-staging` in Mumbai (`ap-south-1`). Free allows 2 active projects. Reset the database password and save it. Turn the Data API off and SSL enforcement on. Download the database certificate |
 | 2 | Owner made the file, Claude ran the migrations (**done 27 December 2026**) | Put `DATABASE_URL` (session pooler) and `DATABASE_CA_CERT` (the certificate text in double quotes) in a new git-ignored file, `.env.staging.local`; keep them out of `.env.local`, which local play uses. Run `node --env-file=.env.staging.local --import tsx scripts/db/migrate.ts`, again with `--status`, then the R-44 role check (§4). Stop here if the role check fails |
-| 3 | Owner | Google Cloud: create the project and web OAuth client (§5), then paste its ID and secret into Supabase |
+| 3 | Owner | GitHub: create the OAuth app, then paste its ID and secret into Supabase. Gmail: create a separate account, turn on 2-Step Verification, create an app password and enter it in Supabase's SMTP settings (§5) |
 | 4 | Owner | Vercel: import the GitHub repository as `code-dungeon-staging`. Set the variables in §3 for **Production only**, Node.js **22.x**, and the production branch to `claude/tender-cerf-ooekni`; `main` doesn't hold the app yet. The first import may try to build `main`: ignore that build |
 | 5 | Owner | Vercel › Deployment Protection: choose **All Deployments**, so the production address is private too. Do this before sharing any address |
 | 6 | Owner | Until `APP_URL` is set, every page shows an error on purpose: the server refuses to start with settings missing. Set `APP_URL` to the address Vercel gives, set the Site URL and redirect list in Supabase to match (§5), and redeploy |
@@ -200,11 +204,12 @@ Checked from the laptop through the transaction pooler (port 6543, prepared stat
 
 ### Not known until it is tried
 
-- Whether Google's redirect back to `/auth/callback` keeps a tester's shareable-link access. If it doesn't, testers need Vercel accounts or the site needs another gate.
+- Whether Gmail delivers the sign-in emails, or marks them as spam.
+- Whether GitHub's redirect back to `/auth/callback` keeps a tester's shareable-link access. If it doesn't, testers need Vercel accounts or the site needs another gate.
 - Whether the Hobby plan's limits, which other projects on the same Vercel account share, are enough. A few testers should stay far below them.
 
 ### Owner decisions
 
-1. **Decided (DEC-024):** Google first, stage 1 as above.
+1. **Decided (DEC-025):** GitHub and email links through Gmail, stage 1 as above.
 2. Confirm that staging is still personal and non-commercial (R-60; the Hobby wording was read in October and not found again on the pages re-read in December, so check it when you sign up). If not, use Vercel Pro from the start, at $20/month.
 3. Who the testers are. They should be 13 or older and know that the lessons are not human-reviewed yet and that their progress may be lost.

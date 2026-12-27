@@ -24,7 +24,7 @@ const SUPABASE = {
   APP_URL: "https://codedungeon.example",
 };
 const PLAYER = { playerId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", handle: "Ana", visible: true };
-const auth = { signOut: vi.fn(), signInWithOtp: vi.fn() };
+const auth = { signOut: vi.fn(), signInWithOtp: vi.fn(), signInWithOAuth: vi.fn() };
 const playerForAction = vi.fn();
 let provider = "supabase";
 vi.mock("@/auth/server", () => ({
@@ -54,7 +54,7 @@ vi.mock("@/services/runtime", () => ({
 
 const { completeOnboarding, deleteAccount, updateProfile } = await import("@/app/actions/account");
 const { SupabaseDeleteError } = await import("@/auth/supabase-admin");
-const { sendMagicLink, signOut } = await import("@/app/actions/auth");
+const { sendMagicLink, signInWithProvider, signOut } = await import("@/app/actions/auth");
 
 const idle = { status: "idle" } as const;
 const form = (fields: Record<string, string>) => {
@@ -262,4 +262,46 @@ it("sign-out clears the session cookies even when Supabase is unreachable", asyn
   auth.signOut.mockRejectedValueOnce(new Error("network"));
   await expect(signOut()).rejects.toMatchObject(redirectsTo("/"));
   expect([...jar.values.keys()]).toEqual(["theme"]);
+});
+
+describe("sign-in methods", () => {
+  const github = form({ provider: "github", next: "/play/map" });
+
+  it("starts the chosen provider and comes back to this site only", async () => {
+    auth.signInWithOAuth.mockResolvedValue({
+      data: { url: "https://project.supabase.co/auth/v1/authorize?provider=github" },
+      error: null,
+    });
+    await expect(signInWithProvider(github)).rejects.toMatchObject({
+      digest: expect.stringContaining("https://project.supabase.co/auth/v1/authorize"),
+    });
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: "github",
+      options: { redirectTo: "https://codedungeon.example/auth/callback?next=%2Fplay%2Fmap" },
+    });
+  });
+
+  it("refuses a provider that is unknown or switched off", async () => {
+    for (const fields of [{ provider: "google" }, { provider: "gitlab" }, {}] as Record<
+      string,
+      string
+    >[])
+      await expect(signInWithProvider(form(fields))).rejects.toMatchObject(redirectsTo("/sign-in"));
+    expect(auth.signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it("says so when a provider cannot start", async () => {
+    auth.signInWithOAuth.mockResolvedValue({ data: { url: null }, error: new Error("off") });
+    await expect(signInWithProvider(github)).rejects.toMatchObject(
+      redirectsTo("/sign-in?error=provider"),
+    );
+  });
+
+  it("sends no email when email links are switched off", async () => {
+    vi.stubEnv("AUTH_METHODS", "github");
+    const result = await sendMagicLink(idle, form({ email: "ana@example.test" }));
+    vi.stubEnv("AUTH_METHODS", "");
+    expect(result).toMatchObject({ status: "error" });
+    expect(auth.signInWithOtp).not.toHaveBeenCalled();
+  });
 });

@@ -309,6 +309,14 @@
 - Why: emailing testers a sign-in link needs a domain the owner has bought and verified; Google sign-in doesn't.
 - Trade-off: the sign-in page still shows the email form, which won't work for testers until custom SMTP is set up.
 - Revisit trigger: a domain is bought, or testers can't use Google.
+- **Superseded in part by DEC-025** (sign-in methods). The hosting and $0 budget stand.
+
+### DEC-025 — Staging signs in with GitHub and email links through Gmail
+- Status: **APPROVED by the owner** (27 December 2026, in the local Claude Code session)
+- Decision: offer GitHub OAuth and email links on staging. Supabase sends the emails through a Gmail account made for this, with an app password. Google sign-in stays in the code, switched off. `AUTH_METHODS` lists the methods to offer (default `github,email`).
+- Why: the owner can't use a Google Cloud account. GitHub is free and needs no domain; email links cover testers without GitHub.
+- Trade-offs: Gmail allows 500 messages a day, its mail may be marked as spam, and Google discourages app passwords. The app password gives access to that mailbox, so it must not be a personal account. Staging only.
+- Revisit trigger: a domain is bought or real learners are invited. Then move email to Resend.
 
 ### DEC-023 — Unity world client: WebGL inside the Next.js shell, backend stays authoritative
 - Status: **CONFIRMED — approved by the owner in chat on 19 November 2026**

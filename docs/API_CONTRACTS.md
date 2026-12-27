@@ -122,7 +122,7 @@ All of these are read through `getView` / `levelRoom` and change only as a side 
 
 | Path / action | Mode | Behaviour |
 |---|---|---|
-| `signInWithGoogle` | supabase | OAuth with PKCE. `redirectTo` = `APP_URL/auth/callback?next=<sanitised>` |
+| `signInWithProvider` | supabase | OAuth with PKCE. `provider` = `github` or `google`, refused unless `AUTH_METHODS` lists it. `redirectTo` = `APP_URL/auth/callback?next=<sanitised>` |
 | `sendMagicLink` | supabase | Email OTP link. The same answer is given whether or not the account exists |
 | `devSignIn` | dev | Signed HMAC cookie. Refused in production builds |
 | `signOut` | both | Supabase sign-out, clears the dev cookie, redirects to `/` |

@@ -2,8 +2,8 @@
  * Supabase-mode journeys against a production build and a local MOCK of Supabase Auth.
  * These prove Code Dungeon's own sign-in code (PKCE redirects, code exchange, HttpOnly
  * session cookies, server-side getUser verification, email-verification gate, sign-out,
- * account deletion through the admin API). They are NOT a test of real Google OAuth or
- * real Supabase: those need the approved Supabase project (R-47).
+ * account deletion through the admin API). They are NOT a test of real GitHub or Google
+ * OAuth or real Supabase: those need the approved Supabase project (R-47).
  */
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
@@ -14,14 +14,17 @@ test.describe.configure({ mode: "serial" });
 
 const mock = (path: string, init?: RequestInit) => fetch(`${MOCK_SUPABASE.url}${path}`, init);
 
-async function googleSignIn(page: Page, email: string, verified = true) {
+const googleSignIn = (page: Page, email: string, verified = true) =>
+  oauthSignIn(page, "Google", email, verified);
+
+async function oauthSignIn(page: Page, name: "GitHub" | "Google", email: string, verified = true) {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page.getByRole("heading", { name: "Mock Google sign-in" })).toBeVisible();
+  await page.getByRole("button", { name: `Continue with ${name}` }).click();
+  await expect(page.getByRole("heading", { name: `Mock ${name} sign-in` })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("code_challenge")).toBeTruthy(); // PKCE
-  await page.getByLabel("Google account email").fill(email);
-  if (!verified) await page.getByLabel("Email verified by Google").uncheck();
-  await page.getByRole("button", { name: "Continue as this Google user" }).click();
+  await page.getByLabel(`${name} account email`).fill(email);
+  if (!verified) await page.getByLabel(`Email verified by ${name}`).uncheck();
+  await page.getByRole("button", { name: `Continue as this ${name} user` }).click();
 }
 
 test.beforeAll(async () => {
@@ -102,6 +105,25 @@ test("email magic link (mocked mailbox) confirms the address and signs in, keepi
   await expect(page).toHaveURL(/^http:\/\/localhost:3101\/onboarding$/);
   await onboard(page, "Mira");
   await expect(page).toHaveURL(/\/play$/);
+});
+
+test("GitHub sign-in (mocked IdP) creates a session, and a verified address is one player whichever way it signs in", async ({
+  page,
+  context,
+}) => {
+  await oauthSignIn(page, "GitHub", "octavia@example.test");
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await onboard(page, "Octavia");
+  await expect(page).toHaveURL(/\/play$/);
+
+  await context.clearCookies();
+  await googleSignIn(page, "octavia@example.test");
+  await expect(page).toHaveURL(/\/play$/); // no second onboarding
+});
+
+test("an unverified GitHub email is refused", async ({ page }) => {
+  await oauthSignIn(page, "GitHub", "unverified-hub@example.test", false);
+  await expect(page).toHaveURL(/\/sign-in\?error=unverified/);
 });
 
 test("a forged or reused sign-in code is rejected", async ({ page }) => {

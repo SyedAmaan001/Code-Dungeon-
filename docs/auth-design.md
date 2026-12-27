@@ -77,7 +77,7 @@ interface SessionResolver {
 | `SessionResolver` | `src/auth/identity.ts`: `resolveSupabaseIdentity` (calls `auth.getUser()`, which verifies the token with Supabase; rejects users without `email_confirmed_at`; fails closed on errors) and `resolveDevIdentity` (HMAC-signed cookie, 7-day expiry). `src/auth/server.ts` wires them to Next.js cookies |
 | Identity → player | `getSession()` → `accounts.playerIdForIdentity(provider, subject)`; no player → `/onboarding` |
 | Authorization | `requirePlayer()` in every `/play` page and the layout; `playerForAction()` in every server action. The proxy refreshes Supabase cookies and redirects signed-out visitors; it is not the security check |
-| Sign-in | `signInWithGoogle` (OAuth, PKCE) and `sendMagicLink` (`signInWithOtp`, same response whether or not the address exists); redirects built from `APP_URL` and a sanitised `next` path |
+| Sign-in | `signInWithProvider` (GitHub or Google OAuth, PKCE; `AUTH_METHODS`, DEC-025) and `sendMagicLink` (`signInWithOtp`, same response whether or not the address exists); redirects built from `APP_URL` and a sanitised `next` path |
 | Cookies | Set by `@supabase/ssr` (Supabase mode) or HttpOnly, SameSite=Lax, Secure in production (dev mode) |
 | Secrets | Only `NEXT_PUBLIC_SUPABASE_URL` and the publishable key; a key starting `sb_secret_` is refused; no service-role key is used anywhere |
 | Onboarding | Handle + neutral age screen (DEC-010); account created with `identity` and the age-check outcome only |

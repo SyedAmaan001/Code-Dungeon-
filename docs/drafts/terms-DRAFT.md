@@ -15,7 +15,7 @@ You must be at least 13. [Higher age, or a parent's or guardian's agreement, in 
 
 ## Your account
 
-You sign in with Google or an email link. Keep access to that account safe, because anyone who can use it can use your Code Dungeon account. [One account per person?]
+You sign in with GitHub or an email link. Keep access to that account safe, because anyone who can use it can use your Code Dungeon account. [One account per person?]
 
 ## Your handle
 

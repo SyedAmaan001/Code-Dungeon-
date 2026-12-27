@@ -28,7 +28,7 @@ DATABASE_URL=postgresql://postgres@127.0.0.1:54329/code_dungeon_dev npm run db:m
 npm run dev                     # http://localhost:3000 — sign in with any short name, e.g. "alice"
 ```
 
-**Sign-in.** The product uses Supabase Auth with Google and email magic links (DEC-009). It is implemented (`AUTH_MODE=supabase`) but **not configured**: creating the Supabase project and its credentials needs the owner's approval. Until then, `AUTH_MODE=dev` provides a clearly labelled development sign-in that the app refuses to enable in a production build. Variable names are listed in `.env.example`; only the Supabase *publishable* key may ever reach the browser.
+**Sign-in.** The product uses Supabase Auth with GitHub and email magic links; Google is optional (DEC-009, DEC-025). It is implemented (`AUTH_MODE=supabase`) but **not configured**: creating the Supabase project and its credentials needs the owner's approval. Until then, `AUTH_MODE=dev` provides a clearly labelled development sign-in that the app refuses to enable in a production build. Variable names are listed in `.env.example`; only the Supabase *publishable* key may ever reach the browser.
 
 **Account deletion.** Players can delete their account from their profile (typed confirmation). Game data and the Supabase sign-in are deleted together in one transaction; in Supabase mode this needs the server-only `SUPABASE_SECRET_KEY` (not yet provisioned), and without it nothing is deleted.
 

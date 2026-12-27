@@ -36,6 +36,7 @@ describe("auth configuration", () => {
       supabaseUrl: "https://abc.supabase.co",
       publishableKey: "sb_publishable_test",
       appUrl: "https://codedungeon.example",
+      methods: ["github", "email"],
     });
     expect(readAuthConfig({ ...supabaseEnv, APP_URL: "" }).mode).toBe("disabled");
     expect(readAuthConfig({ ...supabaseEnv, NEXT_PUBLIC_SUPABASE_URL: "javascript:x" }).mode).toBe(
@@ -48,6 +49,30 @@ describe("auth configuration", () => {
       readAuthConfig({ ...supabaseEnv, APP_URL: "http://insecure.example", NODE_ENV: "production" })
         .mode,
     ).toBe("disabled");
+  });
+});
+
+describe("sign-in methods", () => {
+  const methods = (AUTH_METHODS?: string) => readAuthConfig({ ...supabaseEnv, AUTH_METHODS });
+
+  it("offers GitHub and email links unless told otherwise", () => {
+    for (const unset of [undefined, "", "  "])
+      expect(methods(unset)).toMatchObject({ methods: ["github", "email"] });
+  });
+
+  it("offers exactly the listed methods, in a fixed order", () => {
+    expect(methods("email")).toMatchObject({ methods: ["email"] });
+    expect(methods(" Email, google ,github,github")).toMatchObject({
+      methods: ["github", "google", "email"],
+    });
+  });
+
+  it("refuses an unknown or empty name instead of hiding a sign-in method", () => {
+    for (const bad of ["githb,email", "github,", "password"])
+      expect(methods(bad)).toMatchObject({
+        mode: "disabled",
+        reason: expect.stringContaining("AUTH_METHODS"),
+      });
   });
 });
 

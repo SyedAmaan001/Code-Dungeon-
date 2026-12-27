@@ -4,9 +4,9 @@
  * - `dev-signin`: the app under `next dev` with the development-only sign-in (which a
  *   production build refuses by design). Covers the game loop, isolation and accessibility.
  * - `supabase-mock`: a *production build* in Supabase mode, talking over real HTTP to a
- *   local MOCK of Supabase Auth (e2e/mock-supabase/server.ts). Covers our Google OAuth and
+ *   local MOCK of Supabase Auth (e2e/mock-supabase/server.ts). Covers our GitHub and Google OAuth and
  *   magic-link code paths, sessions, sign-out and account deletion. It does not exercise
- *   real Google or Supabase; that needs an approved project (docs/risk-register.md R-47).
+ *   real GitHub, Google or Supabase; that needs an approved project (docs/risk-register.md R-47).
  *
  * Requires TEST_DATABASE_URL (see README).
  */
@@ -82,6 +82,7 @@ export default defineConfig({
         NEXT_DIST_DIR: ".next-e2e",
         DATABASE_URL: E2E_DATABASE_URL,
         AUTH_MODE: "supabase",
+        AUTH_METHODS: "github,google,email",
         NEXT_PUBLIC_SUPABASE_URL: MOCK_SUPABASE.url,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: MOCK_SUPABASE.publishableKey,
         SUPABASE_SECRET_KEY: MOCK_SUPABASE.secretKey,

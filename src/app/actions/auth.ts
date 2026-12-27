@@ -1,12 +1,12 @@
 "use server";
 /**
- * Sign-in and sign-out actions. Supabase mode: Google OAuth and email magic link
- * (DEC-009; no passwords). Dev mode: a signed development cookie, refused in production.
+ * Sign-in and sign-out actions. Supabase mode: GitHub or Google OAuth and email
+ * magic link, as AUTH_METHODS lists (DEC-009, DEC-025; no passwords). Dev mode: a signed development cookie, refused in production.
  * Redirect targets are fixed to APP_URL and a sanitised `next` path — never request headers.
  */
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { authConfig } from "@/auth/config";
+import { authConfig, OAUTH_PROVIDERS } from "@/auth/config";
 import {
   DEV_SESSION_COOKIE,
   DEV_SESSION_TTL_SECONDS,
@@ -32,16 +32,19 @@ function callbackUrl(appUrl: string, next: string) {
   return `${appUrl}/auth/callback?next=${encodeURIComponent(next)}`;
 }
 
-export async function signInWithGoogle(formData: FormData): Promise<void> {
+export async function signInWithProvider(formData: FormData): Promise<void> {
   const config = authConfig();
-  if (config.mode !== "supabase") redirect("/sign-in");
+  // The form field is untrusted: only a provider this server offers may start.
+  const provider = OAUTH_PROVIDERS.find((p) => p === formData.get("provider"));
+  if (config.mode !== "supabase" || !provider || !config.methods.includes(provider))
+    redirect("/sign-in");
   const next = safeNext(String(formData.get("next") ?? ""));
   const supabase = await supabaseServerClient(config);
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
+    provider,
     options: { redirectTo: callbackUrl(config.appUrl, next) },
   });
-  if (error || !data.url) redirect("/sign-in?error=google");
+  if (error || !data.url) redirect("/sign-in?error=provider");
   redirect(data.url);
 }
 
@@ -50,7 +53,7 @@ export async function sendMagicLink(
   formData: FormData,
 ): Promise<AuthFormState> {
   const config = authConfig();
-  if (config.mode !== "supabase")
+  if (config.mode !== "supabase" || !config.methods.includes("email"))
     return { status: "error", message: "Email sign-in is not configured here." };
   const email = String(formData.get("email") ?? "").trim();
   if (email.length > 254 || !EMAIL.test(email))

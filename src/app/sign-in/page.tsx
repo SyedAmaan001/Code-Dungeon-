@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { signInWithGoogle, signOut } from "@/app/actions/auth";
+import { signInWithProvider, signOut } from "@/app/actions/auth";
+import { OAUTH_PROVIDERS, type OAuthProvider } from "@/auth/config";
 import { safeNext } from "@/auth/redirect";
 import { getSession } from "@/auth/server";
 import { Icon } from "@/ui/art/icons";
@@ -14,8 +15,10 @@ const ERRORS: Record<string, string> = {
   unverified:
     "Your email address is not verified yet. Open the link in your email, then try again.",
   link: "That sign-in link is invalid or has expired. Ask for a new one.",
-  google: "Google sign-in could not start. Try again, or use an email link.",
+  provider: "That sign-in could not start. Try again, or use another way to sign in.",
 };
+
+const PROVIDER_NAMES: Record<OAuthProvider, string> = { github: "GitHub", google: "Google" };
 
 type SearchParams = Promise<{ next?: string; error?: string }>;
 
@@ -27,6 +30,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
   if (session.state === "needs_onboarding") redirect("/onboarding");
   const error = params.error ? ERRORS[params.error] : undefined;
   const { config } = session;
+  const methods = config.mode === "supabase" ? config.methods : [];
+  const providers = OAUTH_PROVIDERS.filter((p) => methods.includes(p));
+  const email = methods.includes("email");
 
   return (
     <>
@@ -54,14 +60,17 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
 
           {config.mode === "supabase" && (
             <>
-              <form action={signInWithGoogle}>
-                <input type="hidden" name="next" value={next} />
-                <button type="submit" className="btn btn--primary btn--block btn--lg">
-                  Continue with Google
-                </button>
-              </form>
-              <p className="divider">or</p>
-              <MagicLinkForm next={next} />
+              {providers.map((provider) => (
+                <form key={provider} action={signInWithProvider}>
+                  <input type="hidden" name="next" value={next} />
+                  <input type="hidden" name="provider" value={provider} />
+                  <button type="submit" className="btn btn--primary btn--block btn--lg">
+                    Continue with {PROVIDER_NAMES[provider]}
+                  </button>
+                </form>
+              ))}
+              {providers.length > 0 && email && <p className="divider">or</p>}
+              {email && <MagicLinkForm next={next} />}
               <p className="dim" style={{ fontSize: "var(--text-s)" }}>
                 No passwords. Accounts need a verified email address and are for players aged 13 and
                 older.

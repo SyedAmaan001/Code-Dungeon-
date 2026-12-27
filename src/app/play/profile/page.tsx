@@ -13,7 +13,7 @@ export default async function ProfilePage() {
   const [session, theme] = await Promise.all([getSession(), currentTheme()]);
   const signInLabel =
     session.config.mode === "supabase"
-      ? "Supabase Auth (Google or email link)"
+      ? "Supabase Auth"
       : session.config.mode === "dev"
         ? "Development sign-in (local only)"
         : "Not configured";

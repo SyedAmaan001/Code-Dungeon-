@@ -3,8 +3,8 @@
  *
  * It lets the real, production-built app exercise its Supabase code paths (PKCE OAuth
  * redirects, code exchange, cookie sessions, getUser verification, magic links, sign-out,
- * admin user deletion) over real HTTP without a Supabase project or Google account.
- * Tests that use it prove our integration code, not Supabase's or Google's behaviour.
+ * admin user deletion) over real HTTP without a Supabase project or a GitHub or Google account.
+ * Tests that use it prove our integration code, not Supabase's, GitHub's or Google's behaviour.
  *
  * Endpoints (under /auth/v1): GET /authorize, POST /token?grant_type=pkce|refresh_token,
  * GET /user, POST /otp, GET /verify, POST /logout, DELETE /admin/users/:id.
@@ -23,8 +23,10 @@ interface User {
   id: string;
   email: string;
   email_confirmed_at: string | null;
-  provider: "google" | "email";
+  provider: "github" | "google" | "email";
 }
+
+const OAUTH_NAMES: Record<string, string> = { github: "GitHub", google: "Google" };
 
 const state = {
   users: new Map<string, User>(), // by id
@@ -120,7 +122,7 @@ const bearer = (req: IncomingMessage) =>
 const html = (res: ServerResponse, body: string) => {
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
   res.end(
-    `<!doctype html><html lang="en"><head><title>Mock Google sign-in</title></head><body>${body}</body></html>`,
+    `<!doctype html><html lang="en"><head><title>Mock sign-in</title></head><body>${body}</body></html>`,
   );
 };
 
@@ -147,31 +149,34 @@ const server = createServer(async (req, res) => {
   if (path === "/__mock/calls") return send(res, 200, state.calls);
   if (path === "/") return send(res, 200, { mock: "supabase-auth" });
 
-  // ---- Google OAuth (mocked consent screen) --------------------------------
+  // ---- GitHub and Google OAuth (mocked consent screen) -----------------------
   if (path === "/auth/v1/authorize" && req.method === "GET") {
     const redirectTo = url.searchParams.get("redirect_to") ?? "";
-    if (url.searchParams.get("provider") !== "google")
-      return fail(res, 400, "bad_provider", "unsupported provider");
+    const provider = url.searchParams.get("provider") ?? "";
+    const name = OAUTH_NAMES[provider];
+    if (!name) return fail(res, 400, "bad_provider", "unsupported provider");
     if (!redirectTo.startsWith(ALLOWED_REDIRECT))
       return fail(res, 400, "bad_redirect", "redirect_to not allowed");
     if (!url.searchParams.get("code_challenge")) return fail(res, 400, "no_pkce", "PKCE required");
     return html(
       res,
-      `<main><h1>Mock Google sign-in</h1><p>Test double for end-to-end tests. Not Google.</p>
-       <form method="get" action="/__mock/google-consent">
+      `<main><h1>Mock ${name} sign-in</h1><p>Test double for end-to-end tests. Not ${name}.</p>
+       <form method="get" action="/__mock/consent">
+         <input type="hidden" name="provider" value="${provider}">
          <input type="hidden" name="redirect_to" value="${redirectTo.replace(/"/g, "&quot;")}">
-         <label>Google account email <input name="email" type="email" required></label>
-         <label><input type="checkbox" name="verified" checked> Email verified by Google</label>
-         <button type="submit">Continue as this Google user</button>
+         <label>${name} account email <input name="email" type="email" required></label>
+         <label><input type="checkbox" name="verified" checked> Email verified by ${name}</label>
+         <button type="submit">Continue as this ${name} user</button>
        </form></main>`,
     );
   }
-  if (path === "/__mock/google-consent") {
+  if (path === "/__mock/consent") {
+    const provider = url.searchParams.get("provider") === "github" ? "github" : "google";
     const email = url.searchParams.get("email") ?? "";
     const redirectTo = url.searchParams.get("redirect_to") ?? "";
     if (!redirectTo.startsWith(ALLOWED_REDIRECT))
       return fail(res, 400, "bad_redirect", "redirect_to not allowed");
-    const user = findOrCreate(email, "google", url.searchParams.get("verified") === "on");
+    const user = findOrCreate(email, provider, url.searchParams.get("verified") === "on");
     res.writeHead(303, { location: withParam(redirectTo, "code", issueCode(user)) });
     return res.end();
   }
