@@ -97,7 +97,7 @@ Before every deployment, run `npm run config:check` with the deployment's variab
 | Google Cloud › OAuth consent screen (**not used on staging**, DEC-025) | External. App name "Code Dungeon (staging)". Scopes `openid`, `email` and `profile` only. Support email: the owner's |
 | Google Cloud › Credentials › OAuth client (Web) | **Authorised redirect URI:** `https://<ref>.supabase.co/auth/v1/callback`. Google returns to Supabase, not to the app |
 | Supabase › Auth › Providers › Google | The client ID and client secret from Google. The client secret is a secret; the owner pastes it here only |
-| Supabase › Auth › URL configuration | Site URL = `APP_URL`. Redirect allow-list = `APP_URL/auth/callback` |
+| Supabase › Auth › URL configuration | Site URL = `APP_URL`. Redirect allow-list = `APP_URL/auth/callback**` (the app adds `?next=…`, so the exact address alone doesn't match) |
 | Supabase › Auth › Email | Custom SMTP. Staging: Gmail, host `smtp.gmail.com`, port `587`, username and sender = the full Gmail address, password = a Google app password (needs 2-Step Verification). Later: Resend. The built-in sender allows **2 emails/hour, only to project team members**, and is not for production. Custom SMTP starts at 30/hour in Supabase; raise it on the Rate Limits page if needed |
 | Supabase › Auth › Email templates (magic link) | Keep the default `{{ .ConfirmationURL }}` (PKCE flow, lands on `/auth/callback`). Don't link to a `token_hash` route: `/auth/confirm` was removed because opening such a link signed any visitor in to the sender's account |
 | Supabase › Auth | Require confirmed email (Code Dungeon already refuses unverified users) |
@@ -165,7 +165,7 @@ Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.m
 
 ## 11. Staging setup, step by step
 
-Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25 December 2026 through the owner's Supabase connection, Free plan, $0). Step 2 was done on 27 December 2026 (results below). Next: turn the Data API off, then step 3. Each step says who does it.
+Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25 December 2026 through the owner's Supabase connection, Free plan, $0). Step 2 was done on 27 December 2026 (results below). Steps 3 to 6 were set up on 27 December 2026: GitHub and email are on in Supabase, and the Vercel project exists. Its protection covers All Deployments, and its variables apply to Production only. Next: the first deploy, then step 7. The Data API is still on. Each step says who does it.
 
 **Approved by the owner on 27 December 2026 (DEC-025): GitHub sign-in plus email links sent through Gmail.** The owner can't use Google Cloud. Resend only emails other people from a domain you own and have verified, so it waits for a domain. If only one of the two is ready, set `AUTH_METHODS` to that one, so testers aren't shown a method that doesn't work.
 
@@ -184,7 +184,7 @@ Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25
 | 2 | Owner made the file, Claude ran the migrations (**done 27 December 2026**) | Put `DATABASE_URL` (session pooler) and `DATABASE_CA_CERT` (the certificate text in double quotes) in a new git-ignored file, `.env.staging.local`; keep them out of `.env.local`, which local play uses. Run `node --env-file=.env.staging.local --import tsx scripts/db/migrate.ts`, again with `--status`, then the R-44 role check (§4). Stop here if the role check fails |
 | 3 | Owner | GitHub: create the OAuth app, then paste its ID and secret into Supabase. Gmail: create a separate account, turn on 2-Step Verification, create an app password and enter it in Supabase's SMTP settings (§5) |
 | 4 | Owner | Vercel: import the GitHub repository as `code-dungeon-staging`. Set the variables in §3 for **Production only**, Node.js **22.x**, and the production branch to `claude/tender-cerf-ooekni`; `main` doesn't hold the app yet. The first import may try to build `main`: ignore that build |
-| 5 | Owner | Vercel › Deployment Protection: choose **All Deployments**, so the production address is private too. Do this before sharing any address |
+| 5 | Owner | Vercel › Deployment Protection: choose **All Deployments**: the default, Standard Protection, leaves the production address public. Do this before sharing any address |
 | 6 | Owner | Until `APP_URL` is set, every page shows an error on purpose: the server refuses to start with settings missing. Set `APP_URL` to the address Vercel gives, set the Site URL and redirect list in Supabase to match (§5), and redeploy |
 | 7 | Both | Run the checks in §6 and record the results |
 | 8 | Owner | Create the one shareable link and send it to the testers. Delete it when the run ends |
