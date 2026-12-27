@@ -161,7 +161,7 @@ Deleting anything that holds data needs the owner's explicit approval (`CLAUDE.m
 
 ## 11. Staging setup, step by step
 
-Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25 December 2026 through the owner's Supabase connection, Free plan, $0). Its dashboard settings, the migrations and everything after them are still to do. Each step says who does it.
+Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25 December 2026 through the owner's Supabase connection, Free plan, $0). Step 2 was done on 27 December 2026 (results below). Next: turn the Data API off, then step 3. Each step says who does it.
 
 **Approved by the owner on 25 December 2026 (DEC-024): Google sign-in first, email links later.** Resend only emails other people from a domain you own and have verified, so email links for testers cost a domain. Google sign-in needs no domain. Supabase's built-in sender (2 emails an hour, project team members only) is enough for the owner to test one email link. Until custom SMTP exists, tell testers to use Google: the sign-in page still shows the email form, and it won't work for them.
 
@@ -177,7 +177,7 @@ Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25
 |---|---|---|
 | 0 | Claude, in the repository. **Done 25 December 2026; not yet tried on Vercel** | Add `vercel.json` with `"regions": ["bom1"]`: Vercel's default is Washington, D.C., far from a Mumbai database. Let `npm run smoke` send Vercel's `x-vercel-protection-bypass` header from an environment variable, so it can check a protected site |
 | 1 | Project: Claude (**done**). Settings: owner | Supabase: create `code-dungeon-staging` in Mumbai (`ap-south-1`). Free allows 2 active projects. Reset the database password and save it. Turn the Data API off and SSL enforcement on. Download the database certificate |
-| 2 | Owner runs, Claude guides | Put `DATABASE_URL` (session pooler) and `DATABASE_CA_CERT` (the certificate text in double quotes) in a new git-ignored file, `.env.staging.local`; keep them out of `.env.local`, which local play uses. Run `node --env-file=.env.staging.local --import tsx scripts/db/migrate.ts`, again with `--status`, then the R-44 role check (§4). Stop here if the role check fails |
+| 2 | Owner made the file, Claude ran the migrations (**done 27 December 2026**) | Put `DATABASE_URL` (session pooler) and `DATABASE_CA_CERT` (the certificate text in double quotes) in a new git-ignored file, `.env.staging.local`; keep them out of `.env.local`, which local play uses. Run `node --env-file=.env.staging.local --import tsx scripts/db/migrate.ts`, again with `--status`, then the R-44 role check (§4). Stop here if the role check fails |
 | 3 | Owner | Google Cloud: create the project and web OAuth client (§5), then paste its ID and secret into Supabase |
 | 4 | Owner | Vercel: import the GitHub repository as `code-dungeon-staging`. Set the variables in §3 for **Production only**, Node.js **22.x**, and the production branch to `claude/tender-cerf-ooekni`; `main` doesn't hold the app yet. The first import may try to build `main`: ignore that build |
 | 5 | Owner | Vercel › Deployment Protection: choose **All Deployments**, so the production address is private too. Do this before sharing any address |
@@ -185,11 +185,22 @@ Done so far: step 0, and the Supabase project in step 1 (created by Claude on 25
 | 7 | Both | Run the checks in §6 and record the results |
 | 8 | Owner | Create the one shareable link and send it to the testers. Delete it when the run ends |
 
+### Database results (staging, 27 December 2026)
+
+Checked from the laptop through the transaction pooler (port 6543, prepared statements off, one connection), with test data in a transaction that was rolled back:
+
+- Migrations 0001–0008 applied. The first run timed out while connecting and changed nothing; the second applied all eight.
+- The role switch works, and ends with the transaction.
+- One player can't see, change or add another player's rows. With no player set, no rows are visible.
+- The app role can't edit the XP ledger or totals, or read the rate-limit table or Supabase's users.
+- `verify-full` works with the downloaded certificate. An unrelated authority is refused, and so is Node's own list, so `DATABASE_CA_CERT` is needed on Vercel. (A machine with `NODE_USE_SYSTEM_CA=1` and the certificate installed connects without it.)
+- Unencrypted logins are refused (SSL enforcement is on).
+- **The Data API is still on.** With the publishable key it refused `players`, `schema_migrations` and `leaderboard_records`, and the API roles hold no privilege on any table or function. Turn it off anyway.
+- Supabase's security advisor: one warning, `app_current_player` has no fixed `search_path`. Low risk: it calls only built-in functions and runs with the caller's rights. One notice, `account_rate_limits` has no policy, is intended (0005).
+
 ### Not known until it is tried
 
 - Whether Google's redirect back to `/auth/callback` keeps a tester's shareable-link access. If it doesn't, testers need Vercel accounts or the site needs another gate.
-- Whether the R-44 role check passes on Supabase after migration 0008.
-- Whether `verify-full` works through the pooler with the downloaded certificate.
 - Whether the Hobby plan's limits, which other projects on the same Vercel account share, are enough. A few testers should stay far below them.
 
 ### Owner decisions
