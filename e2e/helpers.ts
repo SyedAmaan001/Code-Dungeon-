@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import postgres from "postgres";
 import { loadPack } from "../src/learning/loader";
 import type { Challenge, ContentPack } from "../src/learning/schema";
@@ -38,8 +38,12 @@ export function seedPlayer(name: string, handle: string, levels: number) {
   });
 }
 
+/** Unity's loader, which this test server has no build of. */
+export const LOADER = "**/unity/world/Build/world.loader.js";
+
+/** Signs in to the camp (/play). Without `next`, a player lands in the 3D world. */
 export async function signIn(page: Page, name: string) {
-  await page.goto("/sign-in");
+  await page.goto("/sign-in?next=%2Fplay");
   await page.getByLabel("Development identity").fill(name);
   await Promise.all([
     page.waitForURL((u) => u.pathname === "/play" || u.pathname === "/onboarding"),
@@ -57,6 +61,9 @@ export async function onboard(
   await page.getByLabel("Birth month").selectOption("6");
   await page.getByLabel("Birth year").fill(String(options.birthYear ?? 2000));
   if (options.visible) await page.getByLabel(/Show my handle and XP/).check();
+  // A new player lands in the 3D world. Let it load for ever instead of failing.
+  const idle = "window.createUnityInstance = () => new Promise(() => {});";
+  await page.route(LOADER, (r) => r.fulfill({ contentType: "text/javascript", body: idle }));
   await page.getByRole("button", { name: "Begin the expedition" }).click();
   // Wait for the server action's outcome (game shell, refusal or form error) so callers that
   // navigate next cannot race ahead of account creation.
@@ -66,15 +73,15 @@ export async function onboard(
       .or(page.getByRole("heading", { name: "We can't create an account" }))
       .or(page.locator(".form-error")),
   ).toBeVisible();
+  if (new URL(page.url()).pathname === "/play/world") await page.goto("/play");
 }
 
 export const xpChip = (page: Page) => page.locator(".xp-chip");
 
 const panel = (page: Page) => page.getByRole("tabpanel");
 
-/** Fill the active challenge's controls with an answer in the evaluator's format. */
-async function fillAnswer(page: Page, c: Challenge, answer: unknown) {
-  const p = panel(page);
+/** Fill a challenge's controls with an answer in the evaluator's format. */
+export async function fillAnswer(p: Locator, c: Challenge, answer: unknown) {
   const a = answer as Record<string, unknown>;
   if ("selected" in a) {
     for (const id of a.selected as string[]) await p.locator(`input[value="${id}"]`).check();
@@ -131,7 +138,7 @@ export async function openChallenge(page: Page, index: number) {
 }
 
 export async function answer(page: Page, c: Challenge, correct: boolean) {
-  await fillAnswer(page, c, correct ? correctSubmission(c) : wrongSubmission(c));
+  await fillAnswer(panel(page), c, correct ? correctSubmission(c) : wrongSubmission(c));
   await submit(page);
   await expect(panel(page).locator(".feedback__head")).toContainText(
     correct ? "Correct" : "Not quite",

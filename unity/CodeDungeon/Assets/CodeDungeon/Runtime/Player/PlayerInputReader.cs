@@ -14,6 +14,8 @@ namespace CodeDungeon.Player
     {
         [SerializeField] private InputActionAsset actions;
         [SerializeField] private string actionMapName = "Player";
+        [Tooltip("Ignore the mouse for looking until the game has captured it, so reaching for a page button doesn't turn the camera.")]
+        [SerializeField] private bool mouseLookNeedsCapture;
 
         private ThirdPersonMotor _motor;
         private InputActionAsset _actions;
@@ -27,7 +29,11 @@ namespace CodeDungeon.Player
         public Vector2 Move => _move != null ? _move.ReadValue<Vector2>() : Vector2.zero;
 
         /// <summary>Current look input for the camera rig. See <see cref="LookIsPointerDelta"/> for its meaning.</summary>
-        public Vector2 Look => _look != null ? _look.ReadValue<Vector2>() : Vector2.zero;
+        public Vector2 Look => _look == null || (MouseLookNeedsCapture && LookIsPointerDelta && Cursor.lockState != CursorLockMode.Locked)
+            ? Vector2.zero
+            : _look.ReadValue<Vector2>();
+
+        internal bool MouseLookNeedsCapture { get => mouseLookNeedsCapture; set => mouseLookNeedsCapture = value; }
 
         /// <summary>True when <see cref="Look"/> is pointer movement since the last frame, false when it is a held stick.</summary>
         public bool LookIsPointerDelta => _look?.activeControl?.device is Pointer;

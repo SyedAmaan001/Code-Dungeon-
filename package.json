@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "play:local": "node scripts/play-local.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -24,6 +25,7 @@
     "db:migrate": "tsx scripts/db/migrate.ts",
     "db:status": "tsx scripts/db/migrate.ts --status",
     "content:release-check": "tsx scripts/content-release-check.ts",
+    "test:e2e:world": "playwright test --config playwright.local.config.ts",
     "test:e2e": "playwright test",
     "content:review-checklist": "tsx scripts/content-review-checklist.ts",
     "config:check": "tsx scripts/config-check.ts",

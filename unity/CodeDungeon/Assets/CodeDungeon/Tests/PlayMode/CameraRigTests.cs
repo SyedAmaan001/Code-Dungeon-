@@ -115,6 +115,22 @@ namespace CodeDungeon.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Mouse_TurnsNothingUntilTheGameHasCapturedIt()
+        {
+            yield return LoadScene();
+            Cursor.lockState = CursorLockMode.None;
+            foreach (bool needsCapture in new[] { true, false })
+            {
+                _reader.MouseLookNeedsCapture = needsCapture;
+                float before = _orbit.HorizontalAxis.Value;
+                Set(_mouse.delta, new Vector2(50f, 0f), queueEventOnly: true);
+                yield return null;
+                yield return null;
+                Assert.That(Mathf.Abs(_orbit.HorizontalAxis.Value - before) > 1f, Is.EqualTo(!needsCapture), $"needs capture: {needsCapture}");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Stick_TurnsAtSameSpeedAtAnyFrameRate()
         {
             yield return LoadScene();

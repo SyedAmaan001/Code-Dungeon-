@@ -6,7 +6,7 @@ import type { WorldSnapshot } from "@/world/snapshot";
 
 const level = { zoneKey: "ember-hall", mastered: false };
 const snapshot: WorldSnapshot = {
-  bridgeVersion: 0,
+  bridgeVersion: 1,
   resumeLevelId: "L1",
   lastCheckpoint: "",
   levels: [
@@ -14,6 +14,8 @@ const snapshot: WorldSnapshot = {
     { ...level, id: "L2", number: 2, status: "locked" },
   ],
 };
+
+const start = { levelId: "L1", monsters: [{ challengeId: "L1.c1", beaten: false }] };
 
 function setup(overrides: Partial<WorldSessionOptions> = {}) {
   const events = new EventTarget();
@@ -27,8 +29,15 @@ function setup(overrides: Partial<WorldSessionOptions> = {}) {
   const onStatus = vi.fn<WorldSessionOptions["onStatus"]>();
   const onEnter = vi.fn<WorldSessionOptions["onEnter"]>();
   const onLocked = vi.fn<WorldSessionOptions["onLocked"]>();
+  const onRune = vi.fn<WorldSessionOptions["onRune"]>();
+  const onMonster = vi.fn<WorldSessionOptions["onMonster"]>();
+  const onGate = vi.fn<WorldSessionOptions["onGate"]>();
   const session = startWorldSession({
     snapshot,
+    level: () => start,
+    onRune,
+    onMonster,
+    onGate,
     reducedMotion: true,
     events,
     support: () => "ok",
@@ -45,6 +54,9 @@ function setup(overrides: Partial<WorldSessionOptions> = {}) {
     onStatus,
     onEnter,
     onLocked,
+    onRune,
+    onMonster,
+    onGate,
     start: async () => {
       started(unity);
       await settle();
@@ -72,7 +84,7 @@ async function running(overrides?: Partial<WorldSessionOptions>) {
   const world = setup(overrides);
   await settle();
   await world.start();
-  world.say("WorldReady", { bridgeVersion: 0 });
+  world.say("WorldReady", { bridgeVersion: 1 });
   return world;
 }
 
@@ -83,10 +95,11 @@ describe("world session", () => {
     await world.start();
     world.session.setReducedMotion(true);
     expect(world.unity.SendMessage).not.toHaveBeenCalled();
-    world.say("WorldReady", { bridgeVersion: 0 });
+    world.say("WorldReady", { bridgeVersion: 1 });
     expect(world.unity.SendMessage.mock.calls).toEqual([
       ["WorldBridge", "SetReducedMotion", '{"reduced":true}'],
       ["WorldBridge", "ApplySnapshot", JSON.stringify(snapshot)],
+      ["WorldBridge", "StartLevel", JSON.stringify(start)],
     ]);
     expect(world.onStatus).toHaveBeenLastCalledWith({ kind: "running" });
   });
@@ -94,10 +107,10 @@ describe("world session", () => {
   it("waits for Unity's promise when WorldReady comes first", async () => {
     const world = setup();
     await settle();
-    world.say("WorldReady", { bridgeVersion: 0 });
+    world.say("WorldReady", { bridgeVersion: 1 });
     expect(world.onStatus).not.toHaveBeenCalled();
     await world.start();
-    expect(world.unity.SendMessage).toHaveBeenCalledTimes(2);
+    expect(world.unity.SendMessage).toHaveBeenCalledTimes(3);
   });
 
   it("sends a new snapshot and motion changes while running", async () => {
@@ -123,18 +136,37 @@ describe("world session", () => {
     expect(world.onEnter).toHaveBeenCalledExactlyOnceWith("/play/level/L1");
   });
 
+  it("opens panels when Unity asks, and passes outcomes back", async () => {
+    const world = await running();
+    world.say("RuneTouched", { index: 1 });
+    world.say("MonsterEngaged", { challengeId: "L1.c1" });
+    world.say("GateReached", { levelId: "L1" });
+    expect(world.onRune).toHaveBeenCalledExactlyOnceWith(1);
+    expect(world.onMonster).toHaveBeenCalledExactlyOnceWith("L1.c1");
+    expect(world.onGate).toHaveBeenCalledExactlyOnceWith("L1");
+    world.unity.SendMessage.mockClear();
+    world.session.playOutcome("L1.c1", "miss");
+    world.session.closePanel();
+    expect(world.unity.SendMessage.mock.calls).toEqual([
+      ["WorldBridge", "PlayOutcome", '{"challengeId":"L1.c1","outcome":"miss"}'],
+      ["WorldBridge", "ClosePanel", "{}"],
+    ]);
+  });
+
   it("ignores requests before the handshake", async () => {
     const world = setup();
     await settle();
     world.say("RequestEnterLevel", { levelId: "L1" });
+    world.say("MonsterEngaged", { challengeId: "L1.c1" });
     expect(world.onEnter).not.toHaveBeenCalled();
+    expect(world.onMonster).not.toHaveBeenCalled();
   });
 
   it("falls back on another bridge version and quits Unity", async () => {
     const world = setup();
     await settle();
     await world.start();
-    world.say("WorldReady", { bridgeVersion: 1 });
+    world.say("WorldReady", { bridgeVersion: 0 });
     expect(world.onStatus).toHaveBeenLastCalledWith(failed("contract"));
     expect(world.unity.Quit).toHaveBeenCalledOnce();
     expect(world.unity.SendMessage).not.toHaveBeenCalled();
@@ -150,6 +182,8 @@ describe("world session", () => {
     ["bad_snapshot", "contract"],
     ["version_mismatch", "contract"],
     ["bad_reduced_motion", "contract"],
+    ["bad_level", "contract"],
+    ["bad_outcome", "contract"],
     ["something_else", "crashed"],
   ])("falls back on WorldError %s", async (code, reason) => {
     const world = await running();
@@ -165,7 +199,7 @@ describe("world session", () => {
     });
     await settle();
     await world.start();
-    world.say("WorldReady", { bridgeVersion: 0 });
+    world.say("WorldReady", { bridgeVersion: 1 });
     expect(world.onStatus.mock.calls).toEqual([[failed("contract")]]);
   });
 

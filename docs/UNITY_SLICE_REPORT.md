@@ -344,3 +344,52 @@ EditMode 10/10, PlayMode 43/43. Vitest covers the page side.
 - The real build inside the real `/play/world` page: it needs a signed-in player and PostgreSQL, which this laptop doesn't have. The measurements used a small test page.
 - `e2e/world.spec.ts` passes in GitHub CI run 51714351592, but with a stand-in for Unity's loader, so it doesn't cover the real build (T-11).
 - Slower laptops, phones, Safari, Firefox, real download times, and any scene with art.
+
+## 9. Level 1 as a playable room (30 December 2026)
+
+**Environment:** the same as §8. The real build ran inside the real `/play/world` page, on `npm run play:local`.
+
+### What was built
+
+The Silent Graveyard: a hero, two rune stones that hold the lesson, three skeletons that hold the challenges, and the gate. Art is CC0 (`docs/ASSETS.md`). The page shows every panel and the server judges every answer.
+
+### Faults found by playing the real build, and fixed
+
+- Moving the mouse towards a page button turned the camera, so the hero then walked off the path. The mouse now looks around only after a click in the game has captured it, and closing a panel asks for it back.
+- The first rune stone was out of reach from the middle of the path. Its range is now 3.6 m, up from 2.6 m.
+- Links in the answer feedback left the game in the middle of a fight. They are plain text in the 3D world.
+
+### Browser build
+
+| File | Bytes |
+|---|---|
+| `world.wasm.br` | 9,669,792 |
+| `world.data.br` | 7,115,504 |
+| `world.framework.js.br` | 76,842 |
+| `world.loader.js` | 26,983 |
+| **Total** | **16,889,121** |
+
+The budget is 30 MB. §8 measured 14,523,502 before the art. The build took 23 minutes.
+
+### Measured in Chromium, 1280 × 720, on the Intel UHD graphics
+
+One scripted player signed in, read both stones, answered wrongly once, won three fights and went through the gate.
+
+| Measure | Result |
+|---|---|
+| World page to playable | 6 to 10 s on a quiet laptop, 31 s on a busy one; served locally, so download time is not included |
+| Average frame rate | 52 to 80 fps; the lowest was the walk to the first fight |
+| 99% of frames within | 21 to 63 ms, depending on the section |
+| Longest pause | 0.6 s, once, on the walk to the first fight |
+| `npm run play:local` from cold | 26 s to the first page, 38 s to playable |
+
+### Tests
+
+PlayMode 55/55, EditMode 10/10. Vitest 434 passed and 77 skipped (no PostgreSQL here). `npm run test:e2e:world` 10/10, with a stand-in for Unity's loader. Lint, format, types, content checks and the production build pass.
+
+### Not verified
+
+- The other browser tests and the PostgreSQL suites on this change: they run in CI after a push.
+- Mouse look inside a real browser by hand, phones, Safari, Firefox, slower laptops and real download times.
+- Hosting: staging has no 3D build, because Vercel builds from git and the build is git-ignored.
+- There is no sound.

@@ -1,5 +1,5 @@
 /**
- * The page's half of the Unity bridge, contract v0 (docs/UNITY_WORLD_ARCHITECTURE.md §4).
+ * The page's half of the Unity bridge, contract v1 (docs/UNITY_WORLD_ARCHITECTURE.md §4).
  *
  * Everything Unity sends is untrusted input: it is parsed with strict schemas, and unknown
  * events, fields and versions are refused. Unity can only ask; the server still decides.
@@ -28,6 +28,15 @@ const worldEventSchema = z.discriminatedUnion("event", [
     event: z.literal("RequestEnterLevel"),
     payload: z.strictObject({ levelId: id }),
   }),
+  z.strictObject({
+    event: z.literal("RuneTouched"),
+    payload: z.strictObject({ index: z.number().int().min(0).max(9) }),
+  }),
+  z.strictObject({
+    event: z.literal("MonsterEngaged"),
+    payload: z.strictObject({ challengeId: id }),
+  }),
+  z.strictObject({ event: z.literal("GateReached"), payload: z.strictObject({ levelId: id }) }),
   z.strictObject({ event: z.literal("InteractionShown"), payload: z.strictObject({ id }) }),
   z.strictObject({ event: z.literal("WorldError"), payload: z.strictObject({ code: id }) }),
 ]);
@@ -52,6 +61,8 @@ export const MISMATCH_CODES: ReadonlySet<string> = new Set([
   "bad_snapshot",
   "version_mismatch",
   "bad_reduced_motion",
+  "bad_level",
+  "bad_outcome",
 ]);
 
 export type EntryDecision =

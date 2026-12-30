@@ -15,6 +15,7 @@ import { getIdentity, playerForAction } from "@/auth/server";
 import { endSupabaseSession } from "@/auth/sign-out";
 import { deleteSupabaseUser, SupabaseDeleteError } from "@/auth/supabase-admin";
 import { identityBucket, playerBucket } from "@/services/postgres-rate-limit";
+import { startPath } from "@/ui/world/config";
 import { getRuntime } from "@/services/runtime";
 import { accountLimit, coded, logFailure, orFallback, SERVER_TROUBLE } from "./support";
 
@@ -51,7 +52,7 @@ export async function completeOnboarding(
     if (id.status !== "signed_in") redirect("/sign-in");
     const { accounts } = getRuntime();
     if (await accounts.playerIdForIdentity(id.identity.provider, id.identity.subject))
-      redirect("/play");
+      redirect(startPath(process.env));
 
     const limited = await accountLimit(
       identityBucket(id.identity.provider, id.identity.subject, "onboarding"),
@@ -83,7 +84,7 @@ export async function completeOnboarding(
       ageCheck: { policy: AGE_POLICY.id, at: new Date() },
     });
     if (!created.ok) return failed(`Choose another name: ${created.reason}.`);
-    redirect("/play");
+    redirect(startPath(process.env));
   });
 }
 

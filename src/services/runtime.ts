@@ -20,10 +20,13 @@ import type { ContentPack } from "@/learning/schema";
 import { validatePack } from "@/learning/validate";
 import { GameService } from "./game-service";
 import { LearningService } from "./learning-service";
+import { InMemoryPlayerAccounts } from "./memory-runtime";
+import { InMemoryPlayerStore } from "./player-store";
 import {
   PostgresLeaderboardSource,
   PostgresPlayerAccounts,
   PostgresPlayerStore,
+  type PlayerAccounts,
 } from "./postgres-player-store";
 import { Presenter } from "./presenter";
 import { PostgresBucketRateLimiter, PostgresRateLimiter } from "./postgres-rate-limit";
@@ -36,7 +39,7 @@ export interface Runtime {
   withheld: WithheldLevel[];
   learning: LearningService;
   game: GameService;
-  accounts: PostgresPlayerAccounts;
+  accounts: PlayerAccounts;
   presenter: Presenter;
   /** Answers and hints per player: 40 per minute, shared across instances (R-36, R-48). */
   actionLimiter: ActionLimiter;
@@ -97,10 +100,34 @@ function build(sql: Sql): Runtime {
   };
 }
 
+/** `npm run play:local`: the same content, rules and answer checks, with nothing saved. */
+function buildInMemory(): Runtime {
+  const release = parseContentRelease(process.env.CONTENT_RELEASE);
+  const { pack, withheld } = loadReleasedPack(release);
+  const store = new InMemoryPlayerStore();
+  const learning = new LearningService({ pack, store: store.progressStore });
+  return {
+    pack,
+    release,
+    withheld,
+    learning,
+    game: new GameService({ pack, learning, store: store.gameStore, transactional: store }),
+    accounts: new InMemoryPlayerAccounts(),
+    presenter: new Presenter(pack),
+    actionLimiter: new RateLimiter(40, 60_000),
+    accountLimiter: new RateLimiter(10, 10 * 60_000),
+  };
+}
+
 const globalForRuntime = globalThis as unknown as { __codeDungeonRuntime?: Runtime };
 
 export function getRuntime(): Runtime {
   if (globalForRuntime.__codeDungeonRuntime) return globalForRuntime.__codeDungeonRuntime;
+  if (process.env.PLAYER_STORE === "memory") {
+    if (process.env.NODE_ENV === "production")
+      throw new RuntimeConfigError("PLAYER_STORE=memory saves nothing, so production refuses it.");
+    return (globalForRuntime.__codeDungeonRuntime = buildInMemory());
+  }
   if (!process.env.DATABASE_URL)
     throw new RuntimeConfigError(
       "DATABASE_URL is not set. Start a local database with `npm run db:local -- start` and add it to .env.local.",

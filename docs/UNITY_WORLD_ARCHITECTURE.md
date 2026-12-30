@@ -54,23 +54,32 @@ Browser
 
 **Why no new HTTP API for the slice:** in the browser, the Unity WebGL build runs inside our own page, on our own origin and with our own session cookie. A JavaScript bridge (§4) is enough, and it reuses the existing session checks, rate limits and Zod validation without a second code path (`docs/API_CONTRACTS.md` §1).
 
-## 4. The bridge contract (draft v0)
+## 4. The bridge contract (version 1)
 
-**Unity → shell events** (jslib → `dispatchReactUnityEvent`), validated with a strict Zod schema in the shell like any other untrusted input:
+The code is `src/world/bridge.ts`, `src/world/levels.ts` and `src/ui/world/session.ts` on the page, and `Runtime/Bridge/WorldBridge.cs` in Unity.
 
-| Event | Payload | Shell behaviour |
+**Unity → page events**, validated with a strict Zod schema like any other untrusted input:
+
+| Event | Payload | What the page does |
 |---|---|---|
-| `WorldReady` | `{ bridgeVersion: 0 }` | Send the first snapshot; refuse a mismatched version |
-| `RequestEnterLevel` | `{ levelId: string }` | If the snapshot says `locked`, show a message in the DOM; otherwise navigate. The server enforces the rule |
-| `InteractionShown` | `{ id: string }` | Optional, cosmetic; for analytics later (none now) |
-| `WorldError` | `{ code: string }` | Show the fallback: the existing 2D map |
+| `WorldReady` | `{ bridgeVersion: 1 }` | Sends reduced motion, the snapshot and the level; refuses another version |
+| `RuneTouched` | `{ index }` | Opens that part of the lesson |
+| `MonsterEngaged` | `{ challengeId }` | Opens that question as a fight; an unknown id is ignored and the player is released |
+| `GateReached` | `{ levelId }` | Opens the victory panel |
+| `RequestEnterLevel` | `{ levelId }` | Navigates if the snapshot says the level is open. The server enforces the rule |
+| `WorldError` | `{ code }` | Ends the world and offers the page version |
 
-**Shell → Unity messages** (`sendMessage("WorldBridge", method, json)`):
+**Page → Unity messages** (`SendMessage("WorldBridge", method, json)`):
 
 | Method | Payload |
 |---|---|
-| `ApplySnapshot` | `WorldSnapshot v0`: `{ bridgeVersion, resumeLevelId, lastCheckpoint, levels: [{ id, number, zoneKey, status, mastered }] }` |
-| `SetReducedMotion` | `{ reduced: boolean }` (from `prefers-reduced-motion` and the user setting) |
+| `SetReducedMotion` | `{ reduced }` |
+| `ApplySnapshot` | `{ bridgeVersion, resumeLevelId, lastCheckpoint, levels: [{ id, number, zoneKey, status, mastered }] }` |
+| `StartLevel` | `{ levelId, monsters: [{ challengeId, beaten }] }` |
+| `PlayOutcome` | `{ challengeId, outcome: "hit" \| "miss" }`, sent only after the server has judged the answer |
+| `ClosePanel` | `{}`: the player can walk again |
+
+Unity never receives question text, options, answers, hints, XP or identity.
 
 Both sides treat unknown fields as errors, and versions are explicit. The C# side deserialises with `JsonUtility` into fixed classes. No reflection-based deserialisation of shell input.
 

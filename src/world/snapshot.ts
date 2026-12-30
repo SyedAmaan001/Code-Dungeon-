@@ -8,7 +8,7 @@
 import type { PlayerGameView } from "@/services/game-service";
 
 /** Version of the bridge contract. Unity and the page refuse to talk across versions. */
-export const BRIDGE_VERSION = 0;
+export const BRIDGE_VERSION = 1;
 
 export interface WorldSnapshotLevel {
   id: string;

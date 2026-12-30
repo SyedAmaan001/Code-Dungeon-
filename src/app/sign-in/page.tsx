@@ -7,6 +7,7 @@ import { getSession } from "@/auth/server";
 import { Icon } from "@/ui/art/icons";
 import { DevSignInForm, MagicLinkForm } from "@/ui/forms/sign-in-forms";
 import { PublicHeader } from "@/ui/public-header";
+import { startPath } from "@/ui/world/config";
 
 export const metadata: Metadata = { title: "Sign in" };
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ type SearchParams = Promise<{ next?: string; error?: string }>;
 
 export default async function SignInPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const next = safeNext(params.next);
+  const next = safeNext(params.next ?? startPath(process.env));
   const session = await getSession();
   if (session.state === "player") redirect(next);
   if (session.state === "needs_onboarding") redirect("/onboarding");

@@ -24,7 +24,7 @@ describe("world snapshot", () => {
       "levels",
       "resumeLevelId",
     ]);
-    expect(snapshot.bridgeVersion).toBe(0);
+    expect(snapshot.bridgeVersion).toBe(1);
     expect(snapshot.levels.length).toBeGreaterThan(0);
     for (const level of snapshot.levels)
       expect(Object.keys(level).sort()).toEqual(["id", "mastered", "number", "status", "zoneKey"]);

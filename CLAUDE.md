@@ -10,7 +10,7 @@ Build Code Dungeon as a real, accurate, extensible learning game. It consists of
 
 ## Where the project is
 
-The 25-level Python Fundamentals path is playable locally with saved progress. A Unity world client is being built beside it (DEC-023). Nothing is deployed; hosted staging is approved (DEC-022) but not set up. Current backlog: `docs/GAMEDEV_NEXT_STEPS.md`.
+The 25-level Python Fundamentals path is playable with saved progress, and private staging runs it on Vercel and Supabase (`docs/cloud-plan.md` §11). The 3D world is now the main way to play (DEC-026): Level 1 is built as a room, and the other levels are still pages. Current backlog: `docs/GAMEDEV_NEXT_STEPS.md`.
 
 | Path | Holds |
 |---|---|
@@ -23,6 +23,7 @@ The 25-level Python Fundamentals path is playable locally with saved progress. A
 ## Commands
 
 - `npm run check` runs lint, format check, typecheck, tests, content checks and the build. Use Node 22 (`.nvmrc`).
+- `npm run play:local` plays the real game with in-memory players, no database. Progress is lost when it stops.
 - `npm test` skips the PostgreSQL suites when no test database is configured. Say so when you report results. Setup: `docs/LOCAL_BACKEND_HANDOFF.md`.
 - `npm run test:e2e` runs the browser tests. Run it when pages, auth or the proxy change.
 - `unity test unity/CodeDungeon --mode EditMode`, then `--mode PlayMode`. The project must not be open in an Editor. CI doesn't run these, so run them locally when Unity files change.

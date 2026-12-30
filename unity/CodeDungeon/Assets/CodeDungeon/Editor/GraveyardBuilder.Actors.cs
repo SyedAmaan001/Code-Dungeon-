@@ -29,6 +29,10 @@ namespace CodeDungeon.EditorTools
             foreach (string part in new[] { "Body", "FacingMarker" })
                 Object.DestroyImmediate(player.transform.Find(part).gameObject);
 
+            var reader = new SerializedObject(input);
+            reader.FindProperty("mouseLookNeedsCapture").boolValue = true;
+            reader.ApplyModifiedPropertiesWithoutUndo();
+
             CharacterView hero = Character("Adventurers/Mage", player.transform, _hero, Moves, "Idle");
             Assign(hero, "motor", player.GetComponent<ThirdPersonMotor>());
             foreach (string prop in new[] { "Spellbook", "Spellbook_open", "1H_Wand" })
@@ -144,7 +148,7 @@ namespace CodeDungeon.EditorTools
         {
             GameObject stone = Place("Graveyard/shrine", OnPath(z, side), side > 0f ? -100f : 100f, 1.05f);
             stone.name = "RuneStone";
-            Touch(stone, "Read the runes", 2.6f);
+            Touch(stone, "Read the runes", 3.6f);
             Vector3 above = stone.transform.position + Vector3.up * 3.15f;
             GameObject sigil = Card("Sigil", above, 1.35f, Clear("RuneSigil", Tex("Original/sigil.png"), Rune * 1.5f, true), stone.transform);
             sigil.AddComponent<FaceCamera>();

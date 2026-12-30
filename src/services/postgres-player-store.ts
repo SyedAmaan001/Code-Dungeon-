@@ -496,6 +496,12 @@ export interface AccountProfile {
 
 export type AccountResult = { ok: true; profile: AccountProfile } | { ok: false; reason: string };
 
+/** The account operations the app uses. */
+export type PlayerAccounts = Pick<
+  PostgresPlayerAccounts,
+  "create" | "get" | "update" | "deleteAccount" | "playerIdForIdentity"
+>;
+
 export class PostgresPlayerAccounts {
   constructor(private readonly sql: Sql) {}
 

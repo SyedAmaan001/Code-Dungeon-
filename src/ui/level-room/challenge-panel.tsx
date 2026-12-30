@@ -1,27 +1,16 @@
 "use client";
 /**
  * The level room's work area: one challenge at a time, answer submission, feedback and
- * progressive hints. Server actions decide everything; this component sends an answer
- * with an idempotency key and shows what the server returned. Retrying the same answer (e.g.
- * after a network error) reuses its key, so it is never counted twice (submission-key.ts).
+ * progressive hints. The server decides everything (use-challenges.ts).
  */
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type KeyboardEvent } from "react";
-import { revealHint, submitAnswer } from "@/app/actions/game";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { PublicChallenge } from "@/learning/projection";
-import type { HintView, Notice, SubmitView } from "@/services/presenter";
-import { Icon, type IconName } from "../art/icons";
+import { Icon } from "../art/icons";
 import { CHALLENGE_TYPE_LABEL } from "../labels";
 import { InlineText } from "../rich-text";
-import { AnswerInput, initialDraft, toAnswer, type Draft } from "./answer-inputs";
-import { isSettled, submissionFor, type PendingSubmission } from "./submission-key";
-
-export interface ChallengeProgress {
-  attempts: number;
-  correct: boolean;
-  hints: string[];
-  explanation?: string;
-}
+import { AnswerInput } from "./answer-inputs";
+import { Feedback, Notices } from "./feedback";
+import { useChallenges, type ChallengeProgress } from "./use-challenges";
 
 interface Props {
   levelId: string;
@@ -32,134 +21,6 @@ interface Props {
   encounterOpen: boolean;
 }
 
-const NOTICE_ICON: Partial<Record<Notice["kind"], IconName>> = {
-  xp: "gem",
-  level_completed: "check",
-  level_mastered: "star",
-  level_unlocked: "arrow-right",
-  life_lost: "heart-empty",
-  encounter_defeated: "alert",
-  encounter_won: "crown",
-  checkpoint: "flag",
-  quest_activated: "scroll",
-  objective_met: "check",
-  quest_completed: "scroll",
-  achievement: "star",
-  item: "collection",
-  encounter_started: "swords",
-  sync: "info",
-};
-
-function newKey() {
-  return `ui-${crypto.randomUUID()}`;
-}
-
-function Notices({ notices }: { notices: Notice[] }) {
-  if (!notices.length) return null;
-  return (
-    <ul className="notices">
-      {notices.map((n, i) => (
-        <li key={i} className={`notice notice--${n.kind}`}>
-          <Icon name={NOTICE_ICON[n.kind] ?? "info"} size={16} />
-          <span>{n.href ? <a href={n.href}>{n.text}</a> : n.text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Feedback({ result, onRetry }: { result: SubmitView; onRetry?: () => void }) {
-  switch (result.status) {
-    case "evaluated": {
-      const fb = result.feedback;
-      return (
-        <div className={`feedback feedback--${result.correct ? "correct" : "incorrect"}`}>
-          <p className="feedback__head">
-            <Icon name={result.correct ? "check" : "x"} size={22} />
-            {result.correct ? "Correct" : "Not quite"}
-            {result.duplicate && <span className="badge">already counted</span>}
-          </p>
-          <p>
-            <InlineText text={fb.message} />
-          </p>
-          {fb.detail && (
-            <p className="muted">
-              <InlineText text={fb.detail} />
-            </p>
-          )}
-          {fb.explanation && (
-            <p className="feedback__explanation">
-              <InlineText text={fb.explanation} />
-            </p>
-          )}
-          <Notices notices={result.notices} />
-        </div>
-      );
-    }
-    case "not_counted":
-      return (
-        <div
-          className={`feedback feedback--${result.feedback.tone === "error" ? "error" : "invalid"}`}
-        >
-          <p className="feedback__head">
-            <Icon name="info" size={20} /> Not counted
-          </p>
-          <p>{result.feedback.message}</p>
-        </div>
-      );
-    case "rejected":
-      return (
-        <div className="feedback feedback--invalid">
-          <p className="feedback__head">
-            <Icon name="alert" size={20} /> Not sent
-          </p>
-          <p>{result.message}</p>
-        </div>
-      );
-    case "signed_out":
-      return (
-        <div className="feedback feedback--error">
-          <p className="feedback__head">
-            <Icon name="lock" size={20} /> Signed out
-          </p>
-          <p>
-            Your session ended. <a href="/sign-in">Sign in again</a> to keep playing; nothing was
-            counted.
-          </p>
-        </div>
-      );
-    case "rate_limited":
-      return (
-        <div className="feedback feedback--invalid">
-          <p className="feedback__head">
-            <Icon name="alert" size={20} /> Slow down
-          </p>
-          <p>Too many answers in a short time. Wait a moment and try again.</p>
-        </div>
-      );
-    case "error":
-      return (
-        <div className="feedback feedback--error">
-          <p className="feedback__head">
-            <Icon name="alert" size={20} /> Something went wrong
-          </p>
-          <p>
-            Your answer could not be checked (the connection may have dropped). Sending the same
-            answer again is safe: it will not be counted twice. A changed answer counts as a new
-            one.
-          </p>
-          {onRetry && (
-            <div>
-              <button type="button" className="btn" onClick={onRetry}>
-                Retry
-              </button>
-            </div>
-          )}
-        </div>
-      );
-  }
-}
-
 export function ChallengePanel({
   levelId,
   challenges,
@@ -167,28 +28,13 @@ export function ChallengePanel({
   solvedThisRun,
   encounterOpen,
 }: Props) {
-  const router = useRouter();
   const firstOpen = Math.max(
     0,
     challenges.findIndex((c) => !progress[c.id]?.correct),
   );
   const [selected, setSelected] = useState(firstOpen);
-  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
-    Object.fromEntries(challenges.map((c) => [c.id, initialDraft(c)])),
-  );
-  const [results, setResults] = useState<Record<string, SubmitView>>({});
-  const [hints, setHints] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(challenges.map((c) => [c.id, progress[c.id]?.hints ?? []])),
-  );
-  const [hintNotices, setHintNotices] = useState<Record<string, Notice[]>>({});
-  const [hintError, setHintError] = useState<Record<string, string>>({});
-  const [missing, setMissing] = useState<Record<string, string>>({});
-  const [pending, startTransition] = useTransition();
-  const [busy, setBusy] = useState<"submit" | "hint" | null>(null);
-  /** Answers sent without a known outcome, by challenge. */
-  const unresolved = useRef<Record<string, PendingSubmission>>({});
-  /** Blocks a second click before `pending` has rendered. */
-  const inFlight = useRef(false);
+  const work = useChallenges(levelId, challenges, progress);
+  const { drafts, results, missing, hintNotices, hintError, pending, busy, solved } = work;
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
@@ -203,86 +49,15 @@ export function ChallengePanel({
 
   const challenge = challenges[selected]!;
   const result = results[challenge.id];
-  const solved = (id: string) =>
-    progress[id]?.correct ||
-    (results[id]?.status === "evaluated" && (results[id] as { correct: boolean }).correct);
   // Run state comes from the server (refreshed after every answer), never guessed locally.
   const solvedRun = (id: string) => !!solvedThisRun?.includes(id);
 
-  function submit() {
-    if (pending || inFlight.current) return;
-    const built = toAnswer(drafts[challenge.id]!);
-    if ("missing" in built) {
-      setMissing((m) => ({ ...m, [challenge.id]: built.missing }));
-      return;
-    }
-    setMissing((m) => ({ ...m, [challenge.id]: "" }));
-    const id = challenge.id;
-    const submission = submissionFor(unresolved.current[id], built.answer, newKey);
-    unresolved.current[id] = submission;
-    inFlight.current = true;
-    setBusy("submit");
-    startTransition(async () => {
-      let view: SubmitView;
-      try {
-        view = await submitAnswer({
-          submissionId: submission.key,
-          levelId,
-          challengeId: id,
-          answer: built.answer,
-        });
-      } catch {
-        // Network failure: the answer may or may not have been saved.
-        view = { status: "error" };
-      } finally {
-        inFlight.current = false;
-      }
-      if (isSettled(view)) delete unresolved.current[id];
-      setResults((r) => ({ ...r, [id]: view }));
-      if (view.status === "evaluated") router.refresh();
-    });
-  }
+  const submit = () => work.submit(challenge.id);
 
   /** Retry disappears once clicked, so focus moves to the submit button first. */
   function retry() {
     submitRef.current?.focus();
     submit();
-  }
-
-  function hint() {
-    if (pending || inFlight.current || hintsLeft <= 0) return;
-    const id = challenge.id;
-    inFlight.current = true;
-    setBusy("hint");
-    startTransition(async () => {
-      let view: HintView;
-      try {
-        // `seen` lets the server replay a hint whose reply was lost instead of revealing another.
-        view = await revealHint({ levelId, challengeId: id, seen: revealed.length });
-      } catch {
-        view = { status: "error" };
-      } finally {
-        inFlight.current = false;
-      }
-      if (view.status === "ok") {
-        setHints((h) => ({ ...h, [id]: view.revealed }));
-        setHintNotices((n) => ({ ...n, [id]: view.notices }));
-        setHintError((e) => ({ ...e, [id]: "" }));
-        router.refresh();
-      } else {
-        setHintError((e) => ({
-          ...e,
-          [id]:
-            view.status === "rejected"
-              ? view.message
-              : view.status === "signed_out"
-                ? "Your session ended. Sign in again."
-                : view.status === "rate_limited"
-                  ? "Too many requests. Wait a moment."
-                  : "The hint could not be loaded. Try again.",
-        }));
-      }
-    });
   }
 
   function onTabKey(e: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -307,11 +82,8 @@ export function ChallengePanel({
     tabRefs.current[next]?.focus();
   }
 
-  // The server's list may be longer than ours if the reply to a hint request was lost.
-  const localHints = hints[challenge.id] ?? [];
-  const savedHints = progress[challenge.id]?.hints ?? [];
-  const revealed = savedHints.length > localHints.length ? savedHints : localHints;
-  const hintsLeft = challenge.hintCount - revealed.length;
+  const revealed = work.revealed(challenge.id);
+  const hintsLeft = work.hintsLeft(challenge.id);
   const panelId = `challenge-panel-${selected}`;
   const isSolved = solved(challenge.id);
 
@@ -396,7 +168,7 @@ export function ChallengePanel({
         <AnswerInput
           challenge={challenge}
           draft={drafts[challenge.id]!}
-          onChange={(d) => setDrafts((all) => ({ ...all, [challenge.id]: d }))}
+          onChange={(d) => work.setDraft(challenge.id, d)}
           disabled={pending}
         />
 
@@ -426,7 +198,7 @@ export function ChallengePanel({
             <button
               type="button"
               className="btn"
-              onClick={hint}
+              onClick={() => work.hint(challenge.id)}
               aria-disabled={pending || hintsLeft <= 0}
             >
               <Icon name="lantern" size={18} />

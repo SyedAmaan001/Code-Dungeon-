@@ -1,6 +1,6 @@
 # Code Dungeon — game-development next steps and backlog
 
-- **Status:** updated 19 November 2026 after DEC-023 approval, Mac U0 toolchain, project-inventory and Editor-control reports, and the T-04 (U1) scaffold on the owner's Mac. Read with `docs/GAMEDEV_TOOLCHAIN.md`, `docs/OPEN_SOURCE_REUSE_AUDIT.md`, `docs/UNITY_WORLD_ARCHITECTURE.md` and `docs/UNITY_INTEGRATION_PLAN.md`.
+- **Status:** updated 30 December 2026: Level 1 is a playable 3D room (DEC-026), waiting for the owner to play it. Earlier update 19 November 2026 after DEC-023 approval, Mac U0 toolchain, project-inventory and Editor-control reports, and the T-04 (U1) scaffold on the owner's Mac. Read with `docs/GAMEDEV_TOOLCHAIN.md`, `docs/OPEN_SOURCE_REUSE_AUDIT.md`, `docs/UNITY_WORLD_ARCHITECTURE.md` and `docs/UNITY_INTEGRATION_PLAN.md`.
 - **Separate track:** the hosted-staging work (Phase 7, `docs/ANTIGRAVITY_PROMPT.md`) is a different track and is untouched by this work.
 
 ## 1. Waiting on the owner (blocking)
@@ -29,7 +29,7 @@
 | P1 | T-09 | `WorldBridge` C#, jslib, v0 schema; Zod schemas in the shell (**DONE 2026-12-25**, PlayMode 43/43) | U3 | T-07, T-08 | Unit tests on both sides; unknown fields rejected |
 | P1 | T-10 | `/play/world` page with react-unity-webgl (pinned), loading screen, 2D fallback, route-scoped CSP `'wasm-unsafe-eval'` (**BUILT 2026-12-25** with Unity's own loader instead of react-unity-webgl; tested in CI with a signed-in player and a stand-in loader; the real build is not yet tested in the real page) | U3 | T-09 | `npm run check` green; CSP tests for both routes; `npm audit --omit=dev` |
 | P1 | T-11 | E2E: sign in → `/play/world` → simulated `RequestEnterLevel(level 1)` → Level 1 room; tampered locked id refused (**DONE in CI 2026-12-25** as `e2e/world.spec.ts` with the stub loader; still to do with the real build) | U3 | T-10 | Playwright green (stub loader in CI, real build on the laptop) |
-| P2 | T-12 | Look development: lighting, fog layers, modular ruins, gate sigil, distant citadel | U4 | T-06 | Reference screenshots; owner review (O-G5) |
+| P2 | T-12 | Look development: lighting, fog layers, modular ruins, gate sigil, distant citadel (**DONE 2026-12-30** for Level 1 as the Silent Graveyard, with CC0 KayKit art; owner review open, see `docs/UNITY_SLICE_REPORT.md` §9) | U4 | T-06 | Reference screenshots; owner review (O-G5) |
 | P2 | T-13 | Web build hardening: Brotli and headers, size ≤ 30 MB compressed, reduced motion, profiler note | U5 | T-12 | Numbers in `docs/UNITY_SLICE_REPORT.md` |
 | P2 | T-14 | `release:audit` script: REA (when installed) + marker search over `.next/static` and the Unity build dir | U5 | — | Fails on a planted marker in a test fixture |
 | P2 | T-15 | Reverse-engineering report 002 (our WebGL build, IL2CPP metadata if present) | U5 | T-13, T-14 | Report in `docs/reverse-engineering/` |
@@ -38,12 +38,14 @@
 
 ### Shortest route to production (24 December 2026)
 
-Two tracks. The first doesn't wait for the second.
+Superseded by DEC-026: the 3D world is now the main way to play. Next: the owner plays Level 1; then a free way to host the browser build (Vercel builds from git and cannot see it); then rooms for the other 24 levels.
+
+The earlier plan had two tracks:
 
 1. **Put the existing 25-level web game on hosted staging** (Phase 7, `docs/ANTIGRAVITY_PROMPT.md`). It already works locally, so this is the quickest real release. It needs the owner to create the Supabase project and connect Vercel.
 2. **Add the Unity world as an optional page.** T-08 to T-11 with grey-box art, then art from CC0 kits (T-12), then hardening (T-13 to T-15). The first grey-box browser build is 14.5 MB and runs at 144 fps on Intel UHD graphics (`docs/UNITY_SLICE_REPORT.md` §8).
 
-Blockers: PostgreSQL is not installed on the Windows laptop, so the database suites are skipped and the browser tests can't run there. The art kits (reuse audit #25 and #26) need the owner's yes.
+Blockers: PostgreSQL is not installed on the Windows laptop, so the database suites are skipped and the browser tests can't run there. The owner approved the art kits in December 2026.
 
 Tool verdicts are in `docs/OPEN_SOURCE_REUSE_AUDIT.md`, #25 to #34.
 

@@ -4,13 +4,14 @@ import { signOut } from "@/app/actions/auth";
 import { getSession } from "@/auth/server";
 import { OnboardingForm } from "@/ui/forms/onboarding-form";
 import { PublicHeader } from "@/ui/public-header";
+import { startPath } from "@/ui/world/config";
 
 export const metadata: Metadata = { title: "Create your adventurer" };
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingPage() {
   const session = await getSession();
-  if (session.state === "player") redirect("/play");
+  if (session.state === "player") redirect(startPath(process.env));
   if (session.state !== "needs_onboarding") redirect("/sign-in");
 
   return (

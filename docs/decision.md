@@ -318,6 +318,15 @@
 - Trade-offs: Gmail allows 500 messages a day, its mail may be marked as spam, and Google discourages app passwords. The app password gives access to that mailbox, so it must not be a personal account. Staging only.
 - Revisit trigger: a domain is bought or real learners are invited. Then move email to Resend.
 
+### DEC-026 — The 3D world is the main way to play
+- Status: **APPROVED by the owner** (27 December 2026, in the local Claude Code session)
+- Context: the owner reviewed staging and rejected it. The vision is a character who walks through a dungeon, meets monsters and beats them by solving questions. What existed was lesson pages plus an optional grey test room.
+- Decision: sign-in leads straight into the 3D world. Rune stones teach the lesson, each question is a monster, and the gate ends the level. The look is stylised 3D built from free CC0 kits. Lesson pages stay as the version for phones, screen readers and devices that can't run the world.
+- Order: Level 1 is finished first. The other 24 levels follow only after the owner has played it and is happy.
+- Unchanged from DEC-023: Unity is presentation only. The questions, answers and judging stay on the page and the server.
+- Trade-offs: every level needs a designed room, desktop only, and a larger download (30 MB budget).
+- Links: `docs/superpowers/specs/2026-12-27-first-playable-room-design.md`.
+
 ### DEC-023 — Unity world client: WebGL inside the Next.js shell, backend stays authoritative
 - Status: **CONFIRMED — approved by the owner in chat on 19 November 2026**
 - Context/problem: the owner wants a hybrid cinematic RPG with explorable 3D worlds. The backend (learning engine, game engine, PostgreSQL) works, and it must stay the authority for identity, XP, progression, quests, achievements and the leaderboard. `docs/API_CONTRACTS.md` exposes server actions, not an HTTP API.

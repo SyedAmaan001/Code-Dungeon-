@@ -35,7 +35,7 @@ export default function Landing() {
             </p>
             {open && (
               <div className="row">
-                <Link className="btn btn--primary btn--lg" href="/play">
+                <Link className="btn btn--primary btn--lg" href="/sign-in">
                   Begin your expedition <Icon name="arrow-right" size={20} />
                 </Link>
               </div>

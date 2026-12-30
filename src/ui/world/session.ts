@@ -9,6 +9,7 @@ import {
   WORLD_BRIDGE_OBJECT,
   WORLD_EVENT,
 } from "@/world/bridge";
+import type { StartLevelMessage } from "@/world/levels";
 import type { WorldSnapshot, WorldSnapshotLevel } from "@/world/snapshot";
 import type { UnityInstance } from "./unity-loader";
 
@@ -24,6 +25,8 @@ export type WorldStatus =
 
 export interface WorldSessionOptions {
   snapshot: WorldSnapshot;
+  /** The level to play. Read once, when the world is ready. */
+  level(): StartLevelMessage;
   reducedMotion: boolean;
   /** Where Unity's events arrive: `window`. */
   events: EventTarget;
@@ -36,11 +39,19 @@ export interface WorldSessionOptions {
   onStatus(status: WorldStatus): void;
   onEnter(href: string): void;
   onLocked(level: WorldSnapshotLevel): void;
+  /** The player used a rune stone, faced a monster or walked through the last gate. */
+  onRune(index: number): void;
+  onMonster(challengeId: string): void;
+  onGate(levelId: string): void;
 }
 
 export interface WorldSession {
   update(snapshot: WorldSnapshot): void;
   setReducedMotion(reduced: boolean): void;
+  /** Shows what the server decided about an answer. Never call it for an unknown outcome. */
+  playOutcome(challengeId: string, outcome: "hit" | "miss"): void;
+  /** Gives the controls back to the player. */
+  closePanel(): void;
   dispose(): void;
 }
 
@@ -72,7 +83,10 @@ export function startWorldSession(options: WorldSessionOptions): WorldSession {
     onStatus({ kind: "failed", reason });
   }
 
-  function send(method: "ApplySnapshot" | "SetReducedMotion", payload: object) {
+  function send(
+    method: "ApplySnapshot" | "SetReducedMotion" | "StartLevel" | "PlayOutcome" | "ClosePanel",
+    payload: object,
+  ) {
     // Nothing is sent before a valid WorldReady.
     if (!instance || !ready || over) return;
     try {
@@ -89,6 +103,7 @@ export function startWorldSession(options: WorldSessionOptions): WorldSession {
     // Motion first, so the first snapshot is already presented the right way.
     send("SetReducedMotion", { reduced: reducedMotion });
     send("ApplySnapshot", snapshot);
+    send("StartLevel", options.level());
     // Unity answers a message it refuses straight away, which ends the session.
     if (!over) onStatus({ kind: "running" });
   }
@@ -112,7 +127,10 @@ export function startWorldSession(options: WorldSessionOptions): WorldSession {
       if (entry.kind === "enter") options.onEnter(entry.href);
       else if (entry.kind === "locked") options.onLocked(entry.level);
       else console.warn("[code-dungeon] the world asked for a level that is not on this path");
-    }
+    } else if (message.event === "RuneTouched" && ready) options.onRune(message.payload.index);
+    else if (message.event === "MonsterEngaged" && ready)
+      options.onMonster(message.payload.challengeId);
+    else if (message.event === "GateReached" && ready) options.onGate(message.payload.levelId);
     // InteractionShown is cosmetic: nothing to do yet.
   }
 
@@ -156,6 +174,12 @@ export function startWorldSession(options: WorldSessionOptions): WorldSession {
     setReducedMotion(reduced) {
       reducedMotion = reduced;
       send("SetReducedMotion", { reduced });
+    },
+    playOutcome(challengeId, outcome) {
+      send("PlayOutcome", { challengeId, outcome });
+    },
+    closePanel() {
+      send("ClosePanel", {});
     },
     dispose() {
       if (!over) end();

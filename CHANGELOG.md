@@ -1,5 +1,13 @@
 # Changelog
 
+## First playable room (2026-12-30)
+
+- Level 1 is a 3D graveyard: walk the path, read two rune stones, beat three skeletons by answering, and go through the gate (DEC-026). The server still judges every answer.
+- With `WORLD_CLIENT=on`, sign-in leads into the world. Levels without a room are still played on their page, and so is Level 1 on phones.
+- Bridge version 1: `StartLevel`, `PlayOutcome` and `ClosePanel` to Unity; `RuneTouched`, `MonsterEngaged` and `GateReached` back.
+- New stone-and-gold look and graveyard picture on every page of the default theme.
+- `npm run play:local` plays the real game on this computer without PostgreSQL. Nothing is saved, and production refuses it.
+
 ## Staging preparation (2026-12-25)
 
 - `vercel.json` runs server functions in Mumbai (`bom1`), next to the planned database. Not yet tried on Vercel.

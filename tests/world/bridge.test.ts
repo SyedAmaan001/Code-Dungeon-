@@ -1,4 +1,4 @@
-/** Unity's messages are untrusted input: only the exact v0 contract is accepted. */
+/** Unity's messages are untrusted input: only the exact v1 contract is accepted. */
 import { describe, expect, it } from "vitest";
 import { decideEntry, parseWorldEvent } from "@/world/bridge";
 import type { WorldSnapshot } from "@/world/snapshot";
@@ -9,7 +9,10 @@ const send = (event: string, payload: unknown, extra: object = {}) =>
 describe("world events", () => {
   it("accepts each event of the contract", () => {
     for (const [event, payload] of [
-      ["WorldReady", { bridgeVersion: 0 }],
+      ["WorldReady", { bridgeVersion: 1 }],
+      ["RuneTouched", { index: 0 }],
+      ["MonsterEngaged", { challengeId: "py.L001.c1" }],
+      ["GateReached", { levelId: "py.L001" }],
       ["RequestEnterLevel", { levelId: "py.L001" }],
       ["InteractionShown", { id: "gate" }],
       ["WorldError", { code: "bad_snapshot" }],
@@ -18,12 +21,14 @@ describe("world events", () => {
   });
 
   it("refuses other versions, unknown events and unknown fields", () => {
-    expect(send("WorldReady", { bridgeVersion: 1 })).toBeNull();
-    expect(send("WorldReady", { bridgeVersion: "0" })).toBeNull();
+    expect(send("WorldReady", { bridgeVersion: 0 })).toBeNull();
+    expect(send("WorldReady", { bridgeVersion: "1" })).toBeNull();
     expect(send("WorldReady", {})).toBeNull();
+    expect(send("MonsterEngaged", { challengeId: "c1", correct: true })).toBeNull();
+    for (const index of [-1, 0.5, 10, "0"]) expect(send("RuneTouched", { index })).toBeNull();
     expect(send("AwardXp", { amount: 100 })).toBeNull();
     expect(send("RequestEnterLevel", { levelId: "py.L001", unlock: true })).toBeNull();
-    expect(send("WorldReady", { bridgeVersion: 0 }, { playerId: "x" })).toBeNull();
+    expect(send("WorldReady", { bridgeVersion: 1 }, { playerId: "x" })).toBeNull();
   });
 
   it("refuses empty, oversized and wrongly typed ids", () => {
@@ -41,7 +46,7 @@ describe("world events", () => {
 describe("entering a level", () => {
   const level = { number: 1, zoneKey: "ember-hall", mastered: false };
   const snapshot: WorldSnapshot = {
-    bridgeVersion: 0,
+    bridgeVersion: 1,
     resumeLevelId: "a/b?c",
     lastCheckpoint: "",
     levels: [

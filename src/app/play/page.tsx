@@ -9,6 +9,7 @@ import { ZoneScene } from "@/ui/art/zone-scene";
 import { formatXp, plural } from "@/ui/labels";
 import { QuestCard } from "@/ui/quest";
 import { WORLD_PATH, worldClientEnabled } from "@/ui/world/config";
+import { worldLevel } from "@/world/levels";
 import { loadPlayerView } from "./data";
 
 export const metadata: Metadata = { title: "Home" };
@@ -26,6 +27,7 @@ export default async function HomePage() {
   const focusLevel = resume ?? levels.at(-1);
   const zone = view.zones.find((z) => z.id === focusLevel?.zone) ?? view.zones[0];
   const theme = zoneTheme(zone?.themeKey ?? "");
+  const inWorld = worldClientEnabled(process.env) ? worldLevel(resume?.levelId ?? "") : undefined;
   const activeQuests = view.quests.filter((q) => q.state === "active");
   const questsDone = view.quests.filter((q) => q.state === "completed").length;
   const achievementsDone = view.achievements.filter((a) => a.unlocked).length;
@@ -69,24 +71,30 @@ export default async function HomePage() {
             )
           )}
           <div className="row">
+            {/* A plain link: the 3D world needs its own document and security policy. */}
+            {inWorld && (
+              <a className="btn btn--primary btn--lg" href={WORLD_PATH}>
+                Enter {inWorld.place} <Icon name="arrow-right" size={20} />
+              </a>
+            )}
             {resume && !allDone && (
               <Link
-                className="btn btn--primary btn--lg"
+                className={inWorld ? "btn" : "btn btn--primary btn--lg"}
                 href={`/play/level/${encodeURIComponent(resume.levelId)}`}
               >
-                {resume.status === "in_progress" ? "Continue" : "Enter"} level {resume.number}
-                <Icon name="arrow-right" size={20} />
+                {inWorld ? (
+                  "Play it as a page"
+                ) : (
+                  <>
+                    {resume.status === "in_progress" ? "Continue" : "Enter"} level {resume.number}
+                    <Icon name="arrow-right" size={20} />
+                  </>
+                )}
               </Link>
             )}
             <Link className="btn" href="/play/map">
               <Icon name="map" size={18} /> Open the map
             </Link>
-            {/* A plain link: the world page needs its own document and security policy. */}
-            {worldClientEnabled(process.env) && levels.length > 0 && (
-              <a className="btn" href={WORLD_PATH}>
-                <Icon name="spark" size={18} /> Explore in 3D (preview)
-              </a>
-            )}
           </div>
         </div>
       </section>
