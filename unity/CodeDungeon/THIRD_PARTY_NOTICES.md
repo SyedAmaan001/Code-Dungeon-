@@ -23,6 +23,7 @@
 | `com.unity.render-pipelines.universal` (URP) | 17.3.0 | Yes (template) | UCL (`LICENSE.md`); bundled components in `Third Party Notices.md` (e.g. FXAA3_11.h under its own licence) | Yes |
 | `com.unity.inputsystem` | 1.20.1 | Yes | UCL (`LICENSE.md`) | Yes |
 | `com.unity.cinemachine` | 3.1.7 | Yes | `LICENSE.md` says UCL; `license.txt` is the **Unity Companion Cinemachine Code License 1.0**. Bundles Clipper (Angus Johnson, Boost Software License 1.0; see the package's `Third Party Notices.md`) | Yes, once used (T-06) |
+| `com.unity.cloud.gltfast` (glTFast) | 6.22.0 | No (added for the KayKit models) | Apache-2.0 (`LICENSE.md`, © 2023 Unity Technologies and the glTFast authors) | Its shaders and small runtime parts |
 | `com.unity.test-framework` | 1.6.0 | Yes | UCL (`LICENSE.md`) | No (tests excluded by `UNITY_INCLUDE_TESTS`) |
 | `com.unity.pipeline` | 1.0.0 | Yes (agent/Editor control) | **Unity Terms of Service** (`LICENSE.md`) — *not* UCL. `Third Party Notices.md` lists MIT components: Roslyn (Microsoft.CodeAnalysis.Common / .CSharp 3.11.0), System.Collections.Immutable 10.0.1, System.Reflection.Metadata 10.0.1, System.Runtime.CompilerServices.Unsafe 6.1.2 (© .NET Foundation and Contributors) | No (Editor tooling) |
 | `com.unity.ai.navigation` | 2.0.16 | Template default | UCL | Only if used (not in the slice) |
@@ -52,6 +53,10 @@
 | `com.unity.ext.nunit` | 2.0.5 | UPDL; `Third Party Notices.md` lists NUnit 3.5 (MIT) |
 | `com.unity.test-framework.performance` | 3.5.0 | UCL; `Third Party Notices.md`: Perfolizer (MIT) |
 | `com.unity.searcher` | 4.9.5 | Unity Companion Package License v1.0 |
+
+## Art
+
+KayKit Adventurers, Skeletons, Halloween Bits and Dungeon Remastered by Kay Lousberg, CC0 1.0. Commits and folders are in `docs/ASSETS.md`; the licence files are kept beside the models.
 
 ## Not present
 

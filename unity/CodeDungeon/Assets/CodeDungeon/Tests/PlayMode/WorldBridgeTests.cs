@@ -51,7 +51,7 @@ namespace CodeDungeon.Tests.PlayMode
         private static void FromPage(string method, string json) =>
             GameObject.Find("WorldBridge").SendMessage(method, json);
 
-        private static string Snapshot(string resume, string firstStatus, string secondStatus, int version = 0) =>
+        private static string Snapshot(string resume, string firstStatus, string secondStatus, int version = 1) =>
             $"{{\"bridgeVersion\":{version},\"resumeLevelId\":\"{resume}\",\"lastCheckpoint\":\"\",\"levels\":[" +
             $"{{\"id\":\"py.one\",\"number\":1,\"zoneKey\":\"overgrown-gate\",\"status\":\"{firstStatus}\",\"mastered\":false}}," +
             $"{{\"id\":\"py.two\",\"number\":2,\"zoneKey\":\"overgrown-gate\",\"status\":\"{secondStatus}\",\"mastered\":false}}]}}";
@@ -60,7 +60,7 @@ namespace CodeDungeon.Tests.PlayMode
         public IEnumerator Ready_IsSentOnceAndTheGateStaysSealedUntilASnapshot()
         {
             yield return null;
-            Assert.That(_sent, Is.EqualTo(new[] { "{\"event\":\"WorldReady\",\"payload\":{\"bridgeVersion\":0}}" }));
+            Assert.That(_sent, Is.EqualTo(new[] { "{\"event\":\"WorldReady\",\"payload\":{\"bridgeVersion\":1}}" }));
             Assert.That(_gate.State, Is.EqualTo(GateState.Sealed));
         }
 
@@ -105,7 +105,7 @@ namespace CodeDungeon.Tests.PlayMode
             _sent.Clear();
             FromPage("ApplySnapshot", "not json");
             FromPage("ApplySnapshot", "{}");
-            FromPage("ApplySnapshot", Snapshot("py.two", "completed", "completed", version: 1));
+            FromPage("ApplySnapshot", Snapshot("py.two", "completed", "completed", version: 0));
             yield return null;
             Assert.That(_sent, Is.EqualTo(new[]
             {

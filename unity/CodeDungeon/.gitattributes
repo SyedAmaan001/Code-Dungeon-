@@ -43,3 +43,7 @@
 *.mp4   filter=lfs diff=lfs merge=lfs -text
 *.mov   filter=lfs diff=lfs merge=lfs -text
 *.webm  filter=lfs diff=lfs merge=lfs -text
+
+# The room's CC0 art is small, so it is ordinary git content, not LFS (R-67).
+Assets/CodeDungeon/Art/**/*.fbx -filter -diff -merge -text
+Assets/CodeDungeon/Art/**/*.glb -filter -diff -merge -text

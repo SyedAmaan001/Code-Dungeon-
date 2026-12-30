@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 065627c37e03d5840bd64eb12b9e767b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CodeDungeon.Runtime.Bridge::CodeDungeon.Bridge.BootLoader
-  firstScene: OvergrownGate
+  firstScene: Graveyard
 --- !u!4 &205005369
 Transform:
   m_ObjectHideFlags: 0

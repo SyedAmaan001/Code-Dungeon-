@@ -4,7 +4,9 @@
     "references": [
         "CodeDungeon.Runtime.Bridge",
         "CodeDungeon.Runtime.Camera",
-        "CodeDungeon.Runtime.Interaction"
+        "CodeDungeon.Runtime.Interaction",
+        "CodeDungeon.Runtime.Player",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

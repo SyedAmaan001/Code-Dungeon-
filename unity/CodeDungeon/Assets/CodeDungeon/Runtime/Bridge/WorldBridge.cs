@@ -13,13 +13,16 @@ namespace CodeDungeon.Bridge
     /// </summary>
     public class WorldBridge : MonoBehaviour
     {
-        public const int Version = 0;
+        public const int Version = 1;
 
         /// <summary>The last valid snapshot, or null before one arrives.</summary>
         public WorldSnapshot Snapshot { get; private set; }
 
         public event Action<WorldSnapshot> SnapshotApplied;
         public event Action<bool> ReducedMotionChanged;
+        public event Action<LevelSetup> LevelStarted;
+        public event Action<string, bool> OutcomePlayed;
+        public event Action PanelClosed;
 
         /// <summary>Raised with each message to the page, so tests can read them without a browser.</summary>
         public event Action<string> MessageSent;
@@ -60,6 +63,40 @@ namespace CodeDungeon.Bridge
                 ReducedMotionChanged?.Invoke(payload.reduced);
         }
 
+        /// <summary>Called by the page with the monsters of the level to play, in order.</summary>
+        public void StartLevel(string json)
+        {
+            LevelSetup setup = Parse<LevelSetup>(json);
+            if (setup == null || string.IsNullOrEmpty(setup.levelId) || setup.monsters == null)
+                SendError("bad_level");
+            else
+                LevelStarted?.Invoke(setup);
+        }
+
+        /// <summary>Called by the page once the server has judged an answer.</summary>
+        public void PlayOutcome(string json)
+        {
+            OutcomePayload payload = Parse<OutcomePayload>(json);
+            if (payload == null || string.IsNullOrEmpty(payload.challengeId) || payload.outcome is not ("hit" or "miss"))
+                SendError("bad_outcome");
+            else
+                OutcomePlayed?.Invoke(payload.challengeId, payload.outcome == "hit");
+        }
+
+        /// <summary>Called by the page when its panel closes and the player gets the controls back.</summary>
+        public void ClosePanel(string json) => PanelClosed?.Invoke();
+
+        /// <summary>The player used a rune stone. The page shows its part of the lesson.</summary>
+        public void RuneTouched(int index) => Send("RuneTouched", JsonUtility.ToJson(new RunePayload { index = index }));
+
+        /// <summary>A monster faces the player. The page shows its question.</summary>
+        public void MonsterEngaged(string challengeId) =>
+            Send("MonsterEngaged", JsonUtility.ToJson(new EngagedPayload { challengeId = challengeId }));
+
+        /// <summary>The player walked through the open gate at the end of a level.</summary>
+        public void GateReached(string levelId) =>
+            Send("GateReached", JsonUtility.ToJson(new EnterLevelPayload { levelId = levelId }));
+
         /// <summary>Asks the page to open a level. The page and the server check that it is allowed.</summary>
         public void RequestEnterLevel(string levelId) =>
             Send("RequestEnterLevel", JsonUtility.ToJson(new EnterLevelPayload { levelId = levelId }));
@@ -95,6 +132,9 @@ namespace CodeDungeon.Bridge
         [Serializable] private class ReadyPayload { public int bridgeVersion; }
         [Serializable] private class EnterLevelPayload { public string levelId; }
         [Serializable] private class ErrorPayload { public string code; }
+        [Serializable] private class OutcomePayload { public string challengeId; public string outcome; }
+        [Serializable] private class RunePayload { public int index; }
+        [Serializable] private class EngagedPayload { public string challengeId; }
         [Serializable] private class ReducedMotionPayload { public bool reduced; }
     }
 }

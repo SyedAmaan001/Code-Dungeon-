@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/CodeDungeon/Scenes/Boot.unity
     guid: 80688f9b50fed4084ab38c6f160fc74f
   - enabled: 1
+    path: Assets/CodeDungeon/Scenes/Graveyard.unity
+    guid: ed934c242b76d6447bf9bd1e1ccd2c70
+  - enabled: 1
     path: Assets/CodeDungeon/Scenes/OvergrownGate.unity
     guid: 4540b0de799ef4761b749b679ce2f79c
   m_configObjects:
